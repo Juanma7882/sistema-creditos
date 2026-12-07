@@ -1,0 +1,41 @@
+@import 'tailwindcss';
+
+/* Paleta violeta oscura: nombres propios para no repetir códigos de color en cada componente. */
+@theme {
+  --color-fondo: #0f0a1f;
+  --color-superficie: #1a1230;
+  --color-superficie-alta: #241a42;
+  --color-borde: #3b2d66;
+  --color-texto: #ede9fe;
+  --color-texto-suave: #a79bc9;
+  --color-acento: #8b5cf6;
+  --color-acento-fuerte: #a78bfa;
+  --color-peligro: #f87171;
+  --color-exito: #4ade80;
+  --color-aviso: #fbbf24;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-fondo text-texto antialiased;
+  font-family: ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Fondo detrás del <dialog> de confirmación. */
+dialog::backdrop {
+  background: rgb(15 10 31 / 0.75);
+  backdrop-filter: blur(2px);
+}
+
+/* Respetar "reducir movimiento" del sistema operativo. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

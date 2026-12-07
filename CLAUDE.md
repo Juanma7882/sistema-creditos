@@ -6,14 +6,14 @@
 ## Proyecto
 
 - **Qué es:** mini feature full stack de solicitudes de crédito (pantalla, endpoint y base), con una capa 3D opcional. Para Kala.init.
-- **Estado:** etapa 1 (backend + tests) terminada el 2026-12-07. Sigue la etapa 2: el frontend.
+- **Estado:** etapas 1 (backend) y 2 (frontend) terminadas el 2026-12-07. Sigue la etapa 3: Docker + README.
 
 ## Stack
 
 - Backend (`backend/`): Spring Boot 3.5.16, Java 21, Maven Wrapper, Spring Data JPA, Flyway.
 - Base de datos: PostgreSQL (H2 en modo PostgreSQL solo en tests).
 - Tests: JUnit 5 + MockMvc → `cd backend && ./mvnw verify`.
-- Frontend (`frontend/`, pendiente): React + TypeScript, Redux Toolkit, Zod, Tailwind; escena 3D en `frontend/src/scene/`.
+- Frontend (`frontend/`): Vite 8, React 19 + TS, Redux Toolkit, React Router 7, Zod 4, Tailwind 4 → `npm test`, `npm run build`, `npm run lint`. Dev: `API_URL=http://localhost:PUERTO npm run dev` (el 8080 local lo ocupa un Apache). Escena 3D (etapa 4) en `frontend/src/scene/`, con lazy.
 - Código, specs y README en español (decisión del usuario).
 
 ## Convenciones
