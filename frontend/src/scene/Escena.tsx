@@ -1,4 +1,4 @@
-import { PerformanceMonitor, Sparkles, Stars } from '@react-three/drei'
+import { PerformanceMonitor } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
 import { useState, type RefObject } from 'react'
@@ -43,9 +43,6 @@ export function Escena({ progreso }: { progreso: RefObject<number> }) {
       <Control />
       <Accesorios />
       <Pared />
-      <Sparkles count={30} scale={[6, 3, 4]} position={[0, 1.6, 0]} size={2} speed={0.3} color="#c4b5fd" />
-
-      <Stars radius={60} depth={40} count={2500} factor={3} saturation={0.4} fade speed={0.6} />
 
       {/* Bloom: solo brillan los colores que superan 1 (luminanceThreshold). */}
       {calidadAlta && (
