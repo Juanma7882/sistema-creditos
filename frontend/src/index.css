@@ -24,6 +24,18 @@ body {
   font-family: ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
 }
 
+/* Fundido del loader con el nombre. */
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
 /* Fondo detrás del <dialog> de confirmación. */
 dialog::backdrop {
   background: rgb(15 10 31 / 0.75);

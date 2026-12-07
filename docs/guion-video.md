@@ -2,7 +2,8 @@
 
 Ritmo de referencia: unas 130 palabras por minuto. Cada bloque dice qué se ve en
 pantalla y qué se dice. Grabar con la app levantada con `docker compose up --build`
-y la base vacía. Cuando esté la capa 3D, reemplazar el bloque 1 (ver nota al final).
+y la base vacía. Hay una versión alternativa de los bloques 1 y 5 con la capa 3D
+(ver al final).
 
 ---
 
@@ -61,6 +62,17 @@ aprendiendo con ustedes en Kala.init. ¡Gracias!"
 
 ---
 
-**Nota para cuando esté la capa 3D:** reemplazar el bloque 1 por 15 segundos del
-recorrido (loader con el nombre → cuarto gamer → la cámara entra al monitor) y
-cerrar con el "¡Felices fiestas!" en lugar del README, si entra en el tiempo.
+## Versión con la capa 3D
+
+**Bloque 1 (0:00 a 0:15):** abrir `/`. Se ve el loader con el nombre y después el
+cuarto. Scrollear hasta que la cámara entre al monitor.
+*Voz:* "Hola, soy Juan. Esta es mi presentación: un cuarto en 3D hecho con código.
+Y adentro del monitor está la mini feature de solicitudes de crédito que armé, la app
+real, funcionando ahí mismo."
+Seguir con los bloques 2 y 3 usando la app dentro del monitor (o en `/app`, si se
+lee mejor en la grabación).
+
+**Bloque 5 (1:40 a 2:00):** scrollear hasta el final: el cielo violeta y el árbol.
+*Voz:* "El 3D se carga con lazy loading y tiene una versión simple para celulares;
+la app funciona sola en /app. En el README está cada decisión con su porqué.
+¡Felices fiestas, y ojalá nos veamos en Kala.init!"

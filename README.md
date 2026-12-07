@@ -17,7 +17,8 @@ Requisito: Docker.
 docker compose up --build
 ```
 
-Abrir **http://localhost:8090**.
+Abrir **http://localhost:8090**: arranca un recorrido 3D con la app adentro del monitor.
+Para ir directo a la app: **http://localhost:8090/app** (o el botón "Saltar intro").
 
 Levanta tres contenedores: PostgreSQL, el backend (Spring Boot) y el frontend
 (nginx sirviendo React). Para apagarlo: `docker compose down` (con `-v` también
@@ -29,7 +30,7 @@ borra los datos).
 
 ```bash
 cd backend && ./mvnw verify     # 19 tests: cálculo de cuota + integración con MockMvc y H2
-cd frontend && npm ci && npm test   # 14 tests: formato, reducers y formulario
+cd frontend && npm ci && npm test   # 24 tests: formato, reducers, formulario, recorrido 3D y detección
 ```
 
 En Windows sin Git Bash: `mvnw.cmd verify`. No hace falta tener Maven instalado.
@@ -43,6 +44,7 @@ En Windows sin Git Bash: `mvnw.cmd verify`. No hace falta tener Maven instalado.
 | Backend | Java 21, Spring Boot 3.5, Spring Data JPA, Bean Validation, Flyway, Maven Wrapper |
 | Base | PostgreSQL 17 (H2 en modo PostgreSQL solo para tests) |
 | Frontend | React 19 + TypeScript, Vite, Redux Toolkit, React Router, Zod, Tailwind CSS |
+| Capa 3D | three.js, React Three Fiber, drei, postprocessing (bloom) |
 | Tests | JUnit 5 + MockMvc · Vitest + Testing Library |
 | Infra | Docker Compose, nginx |
 
@@ -72,6 +74,8 @@ error/       ManejadorErrores: toda excepción sale con el mismo formato JSON
 app/                  store de Redux y hooks tipados
 features/solicitudes/ api, slice, esquema Zod, hook de simulación, componentes y páginas
 shared/               formato es-AR, banner de error, layout, límite de error
+inicio/               elige entre el recorrido 3D y la versión simple; loader con el nombre
+scene/                escena 3D: recorrido, cámara, cuarto/ (objetos) y final/ (árbol, nieve, saludo)
 ```
 
 ## API
@@ -183,6 +187,32 @@ Valores verificados en los tests:
   primer error, estado con texto y no solo con color, banners con `role="alert"`,
   enlace "Saltar al contenido" y respeto de "reducir movimiento".
 
+### Capa 3D
+
+- **Va primero lo funcional:** la app vive sola en `/app`. El 3D está en `/` y es un
+  agregado: si falla (sin WebGL, descarga cortada), se muestra la versión simple.
+- **Lazy loading:** three.js y la escena son un archivo aparte (~290 KB comprimido)
+  que se descarga solo en `/`. El loader con el nombre está fuera de ese archivo,
+  así aparece al instante mientras se descarga.
+- **Versión simple automática** con "reducir movimiento", celulares, equipos de 2
+  núcleos o menos y sin WebGL. `?modo=simple` y `?modo=3d` fuerzan una u otra.
+- **La app dentro del monitor es un `<iframe src="/app">`** pegado a la pantalla con
+  `<Html transform>` de drei. El `Html` de drei renderiza en otra raíz de React y no
+  recibiría el store ni el router; el iframe carga la app real, completa y aislada.
+  Solo se activa cuando la cámara está frente al monitor.
+- **Recorrido como datos:** una lista de puntos clave (posición, hacia dónde mira,
+  cuánto parallax) y una función pura que interpola entre ellos, con tests. El scroll
+  es el nativo del navegador; la cámara se acerca con un suavizado que se comporta
+  igual a cualquier cantidad de FPS.
+- **Todo hecho con código:** geometrías básicas de three.js y texturas dibujadas con
+  canvas 2D (carteles de neón, ciudad nocturna, copos). No hay modelos ni fuentes que
+  descargar.
+- **Bloom selectivo:** solo brillan los materiales con color mayor a 1; el resto de
+  la escena no se lava.
+- **Rendimiento:** resolución limitada a 1,5x y `PerformanceMonitor`: si caen los FPS,
+  se apaga el bloom y baja la resolución. Las teclas del teclado y las luces del árbol
+  son mallas instanciadas (una sola llamada de dibujo cada una).
+
 ### Infra
 
 - **Un solo puerto publicado.** nginx sirve el front y reenvía `/api` al backend:
@@ -202,6 +232,8 @@ Valores verificados en los tests:
 - Bloqueo optimista con `@Version`: hoy, si dos personas editan a la vez, gana la última.
 - Autenticación y auditoría de quién aprueba.
 - Tests end-to-end con Playwright y CI en GitHub Actions.
+- En la capa 3D: la moneda animada al enviar y las interacciones chicas sobre los
+  objetos, que eran los primeros recortes previstos.
 
 ## Desarrollo sin Docker
 

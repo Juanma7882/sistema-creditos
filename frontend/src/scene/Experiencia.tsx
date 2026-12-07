@@ -1,0 +1,78 @@
+import { Canvas } from '@react-three/fiber'
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
+import { NOMBRE } from '../inicio/LoaderNombre'
+import { Escena } from './Escena'
+import { TRAMO_MONITOR } from './recorrido'
+
+type Seccion = 'cuarto' | 'monitor' | 'cielo' | 'final'
+
+function seccionDe(progreso: number): Seccion {
+  if (progreso < TRAMO_MONITOR.desde) return 'cuarto'
+  if (progreso <= TRAMO_MONITOR.hasta) return 'monitor'
+  if (progreso < 0.9) return 'cielo'
+  return 'final'
+}
+
+const LEYENDAS: Record<Seccion, string> = {
+  cuarto: 'Scrolleá para entrar ↓',
+  monitor: 'Esta es la app real: probala acá mismo. Seguí scrolleando para salir ↓',
+  cielo: '↓',
+  final: '',
+}
+
+/**
+ * El canvas queda fijo y un bloque alto genera el scroll nativo del navegador.
+ * El progreso (0 a 1) se guarda en una ref y no en estado: cambia en cada scroll y la escena
+ * lo lee en cada frame sin re-renderizar React. Solo la sección actual es estado,
+ * porque cambia pocas veces y sí modifica lo que se ve en el HTML.
+ */
+export default function Experiencia({ onLista }: { onLista: () => void }) {
+  const progreso = useRef(0)
+  const [seccion, setSeccion] = useState<Seccion>('cuarto')
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    function leerScroll() {
+      const maximo = document.documentElement.scrollHeight - window.innerHeight
+      progreso.current = maximo > 0 ? window.scrollY / maximo : 0
+      setSeccion(seccionDe(progreso.current)) // si es la misma sección, React no re-renderiza
+    }
+    window.addEventListener('scroll', leerScroll, { passive: true })
+    window.addEventListener('resize', leerScroll)
+    return () => {
+      window.removeEventListener('scroll', leerScroll)
+      window.removeEventListener('resize', leerScroll)
+      window.scrollTo(0, 0) // al ir a /app, que no arranque scrolleada
+    }
+  }, [])
+
+  return (
+    <>
+      <h1 className="sr-only">{NOMBRE}: presentación en 3D con la app de solicitudes de crédito</h1>
+
+      {/* Sin aria-hidden: el Html de drei pone acá adentro el iframe de la app, que tiene que ser accesible. */}
+      <div className="fixed inset-0">
+        <Canvas dpr={[1, 1.5]} camera={{ fov: 45, position: [3.4, 2.5, 4.4] }} onCreated={onLista}>
+          <Escena progreso={progreso} />
+        </Canvas>
+      </div>
+
+      {/* Solo genera el largo del scroll: 7 pantallas de alto. */}
+      <div style={{ height: '700vh' }} />
+
+      <Link
+        to="/app"
+        className="fixed top-4 right-4 z-30 rounded-full border border-borde bg-fondo/70 px-4 py-2 text-sm backdrop-blur hover:border-acento"
+      >
+        {seccion === 'final' ? 'Ir a la app →' : 'Saltar intro'}
+      </Link>
+
+      {LEYENDAS[seccion] && (
+        <p className="pointer-events-none fixed inset-x-0 bottom-6 z-30 text-center text-sm text-texto-suave">
+          {LEYENDAS[seccion]}
+        </p>
+      )}
+    </>
+  )
+}

@@ -2,6 +2,10 @@ import { Component, type ReactNode } from 'react'
 
 interface Props {
   children: ReactNode
+  // Qué mostrar si falla. Si no se pasa, un mensaje con "Reintentar".
+  alternativa?: ReactNode
+  // Aviso al padre (ej. para ocultar el loader del 3D si la escena falla).
+  onError?: () => void
 }
 
 interface State {
@@ -20,8 +24,13 @@ export class LimiteDeError extends Component<Props, State> {
     return { hayError: true }
   }
 
+  componentDidCatch() {
+    this.props.onError?.()
+  }
+
   render() {
     if (this.state.hayError) {
+      if (this.props.alternativa) return this.props.alternativa
       return (
         <div role="alert" className="mx-auto max-w-md rounded-xl border border-borde bg-superficie p-6 text-center">
           <p className="mb-4">No pudimos cargar esta sección. Revisá tu conexión.</p>

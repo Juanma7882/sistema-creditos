@@ -1,0 +1,58 @@
+// El recorrido de la cámara como datos: cada punto dice dónde está la cámara y hacia dónde
+// mira en cierto momento del scroll (progreso de 0 a 1). Entre puntos se interpola.
+
+export type Vector = [number, number, number]
+
+export interface PuntoClave {
+  progreso: number
+  posicion: Vector
+  mira: Vector
+  parallax: number // cuánto se mueve la cámara con el mouse (0 = quieta, para poder usar la app)
+}
+
+export const RECORRIDO: PuntoClave[] = [
+  // Vista general del cuarto
+  { progreso: 0, posicion: [3.4, 2.5, 4.4], mira: [0, 1.1, -0.4], parallax: 1 },
+  // Acercándose al escritorio
+  { progreso: 0.25, posicion: [0.9, 1.6, 2.3], mira: [0, 1.2, -0.3], parallax: 0.6 },
+  // Frente al monitor: la app ocupa la vista y la cámara queda quieta
+  { progreso: 0.4, posicion: [0, 1.27, 0.98], mira: [0, 1.27, -0.2], parallax: 0 },
+  { progreso: 0.58, posicion: [0, 1.27, 0.98], mira: [0, 1.27, -0.2], parallax: 0 },
+  // Salida hacia el cielo
+  { progreso: 0.78, posicion: [0, 6, 5], mira: [0, 9, -3], parallax: 0.8 },
+  // Final: el árbol
+  { progreso: 1, posicion: [0, 12.6, 1.5], mira: [0, 12.3, -6], parallax: 1 },
+]
+
+// Tramo del scroll en el que la app del monitor está encendida y se puede usar.
+export const TRAMO_MONITOR = { desde: 0.37, hasta: 0.61 }
+
+// Arranca y frena suave (en vez de velocidad constante).
+function suavizar(u: number): number {
+  return u * u * (3 - 2 * u)
+}
+
+function interpolar(a: number, b: number, u: number): number {
+  return a + (b - a) * u
+}
+
+function interpolarVector(a: Vector, b: Vector, u: number): Vector {
+  return [interpolar(a[0], b[0], u), interpolar(a[1], b[1], u), interpolar(a[2], b[2], u)]
+}
+
+export function poseEnProgreso(progreso: number, puntos: PuntoClave[] = RECORRIDO): Omit<PuntoClave, 'progreso'> {
+  const p = Math.min(Math.max(progreso, 0), 1)
+
+  // Busca el tramo [a, b] que contiene a p.
+  let i = 0
+  while (i < puntos.length - 2 && p > puntos[i + 1].progreso) i++
+  const a = puntos[i]
+  const b = puntos[i + 1]
+
+  const u = suavizar((p - a.progreso) / (b.progreso - a.progreso))
+  return {
+    posicion: interpolarVector(a.posicion, b.posicion, u),
+    mira: interpolarVector(a.mira, b.mira, u),
+    parallax: interpolar(a.parallax, b.parallax, u),
+  }
+}

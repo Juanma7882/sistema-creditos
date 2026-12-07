@@ -8,6 +8,11 @@ const destinoApi = process.env.API_URL ?? 'http://localhost:8080'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    // La escena 3D (three.js) pesa ~1 MB y queda en su propio archivo, que se descarga solo
+    // en "/" y nunca en /app. Se sube el límite del aviso para que no tape avisos útiles.
+    chunkSizeWarningLimit: 1200,
+  },
   server: {
     proxy: {
       '/api': destinoApi,
