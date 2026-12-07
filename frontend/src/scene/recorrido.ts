@@ -11,10 +11,10 @@ export interface PuntoClave {
 }
 
 export const RECORRIDO: PuntoClave[] = [
-  // Vista general del cuarto
-  { progreso: 0, posicion: [3.4, 2.5, 4.4], mira: [0, 1.1, -0.4], parallax: 1 },
+  // Vista frontal del escritorio y la pared (encuadre de la imagen de referencia)
+  { progreso: 0, posicion: [0.3, 1.75, 4.2], mira: [0, 1.65, -1.2], parallax: 1 },
   // Acercándose al escritorio
-  { progreso: 0.25, posicion: [0.9, 1.6, 2.3], mira: [0, 1.2, -0.3], parallax: 0.6 },
+  { progreso: 0.25, posicion: [0.15, 1.45, 2.3], mira: [0, 1.3, -0.4], parallax: 0.6 },
   // Frente al monitor: la app ocupa la vista y la cámara queda quieta
   { progreso: 0.4, posicion: [0, 1.27, 0.98], mira: [0, 1.27, -0.2], parallax: 0 },
   { progreso: 0.58, posicion: [0, 1.27, 0.98], mira: [0, 1.27, -0.2], parallax: 0 },

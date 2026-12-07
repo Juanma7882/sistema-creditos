@@ -2,7 +2,7 @@ import { Color } from 'three'
 import { useParpadeoNeon } from '../useParpadeoNeon'
 import { ALTO_ESCRITORIO } from './medidas'
 
-const CIAN_NEON = new Color(0.4, 2.6, 3)
+const LILA_NEON = new Color(2.2, 1.2, 3.2)
 
 const BOTONES: { posicion: [number, number, number]; color: Color }[] = [
   { posicion: [0.06, 0.03, -0.015], color: new Color(3, 0.5, 0.8) },
@@ -13,10 +13,10 @@ const BOTONES: { posicion: [number, number, number]; color: Color }[] = [
 
 // Joystick a la izquierda del teclado: cuerpo, dos agarres, cruceta y botones de neón.
 export function Control() {
-  const borde = useParpadeoNeon(CIAN_NEON, 0.25)
+  const borde = useParpadeoNeon(LILA_NEON, 0.25)
 
   return (
-    <group position={[-0.75, ALTO_ESCRITORIO + 0.015, 0.2]} rotation-y={0.35}>
+    <group position={[-0.62, ALTO_ESCRITORIO + 0.015, 0.25]} rotation-y={0.35}>
       <mesh>
         <boxGeometry args={[0.18, 0.03, 0.08]} />
         <meshStandardMaterial color="#1e1338" roughness={0.4} />

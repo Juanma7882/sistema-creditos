@@ -14,7 +14,7 @@ const color = new Color()
 /**
  * Las 56 teclas son UNA sola malla instanciada (InstancedMesh): la GPU dibuja la misma
  * geometría 56 veces en una sola llamada, en vez de 56 mallas separadas.
- * El RGB es una onda de color que recorre el teclado de izquierda a derecha.
+ * La luz es una onda violeta que recorre el teclado de izquierda a derecha (como en la referencia).
  */
 export function Teclado() {
   const teclas = useRef<InstancedMesh>(null)
@@ -41,8 +41,9 @@ export function Teclado() {
     if (!malla) return
     for (let fila = 0; fila < FILAS; fila++) {
       for (let col = 0; col < COLUMNAS; col++) {
-        const tono = (col / COLUMNAS - clock.elapsedTime * 0.25) % 1
-        color.setHSL((tono + 1) % 1, 1, 0.55).multiplyScalar(1.8)
+        // Onda entre 0 y 1 que avanza por columnas: mueve el tono entre violeta y lila, y el brillo.
+        const onda = (Math.sin(col * 0.6 - clock.elapsedTime * 2) + 1) / 2
+        color.setHSL(0.72 + onda * 0.1, 0.9, 0.5 + onda * 0.15).multiplyScalar(1.2 + onda * 0.8)
         malla.setColorAt(fila * COLUMNAS + col, color)
       }
     }

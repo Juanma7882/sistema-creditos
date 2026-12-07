@@ -205,7 +205,7 @@ Valores verificados en los tests:
   es el nativo del navegador; la cámara se acerca con un suavizado que se comporta
   igual a cualquier cantidad de FPS.
 - **Todo hecho con código:** geometrías básicas de three.js y texturas dibujadas con
-  canvas 2D (carteles de neón, ciudad nocturna, copos). No hay modelos ni fuentes que
+  canvas 2D (mural pixelado, carteles, polaroids, notas, ciudad nocturna, copos). No hay modelos ni fuentes que
   descargar.
 - **Bloom selectivo:** solo brillan los materiales con color mayor a 1; el resto de
   la escena no se lava.

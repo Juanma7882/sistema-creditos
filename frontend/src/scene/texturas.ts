@@ -1,11 +1,24 @@
-import { CanvasTexture, SRGBColorSpace } from 'three'
+import { CanvasTexture, NearestFilter, SRGBColorSpace } from 'three'
 
 // Texturas dibujadas con el canvas 2D del navegador: no hay archivos de fuentes ni imágenes
 // que descargar. Three.js usa el canvas como imagen de un material.
 
-function nuevaTextura(canvas: HTMLCanvasElement): CanvasTexture {
+export function crearLienzo(ancho: number, alto: number) {
+  const canvas = document.createElement('canvas')
+  canvas.width = ancho
+  canvas.height = alto
+  return { canvas, ctx: canvas.getContext('2d')! }
+}
+
+// "pixelado": al agrandarse no se suaviza, cada píxel del canvas se ve como un cuadradito (estética retro).
+export function nuevaTextura(canvas: HTMLCanvasElement, pixelado = false): CanvasTexture {
   const textura = new CanvasTexture(canvas)
   textura.colorSpace = SRGBColorSpace
+  if (pixelado) {
+    textura.magFilter = NearestFilter
+    textura.minFilter = NearestFilter
+    textura.generateMipmaps = false
+  }
   return textura
 }
 
@@ -59,59 +72,102 @@ interface Ventana {
   color: string
 }
 
-const COLORES_VENTANA = ['#fde68a', '#fbcfe8', '#a5f3fc', '#ddd6fe']
-const APAGADA = '#1e1538'
+const COLORES_VENTANA = ['#f5d0a9', '#fde68a', '#ddd6fe', '#c4b5fd']
+const APAGADA = '#1a1033'
 
-// Ciudad nocturna para la pantalla del monitor. "actualizar" prende y apaga algunas ventanas.
-export function crearTexturaCiudad(ancho = 1024, alto = 576) {
-  const canvas = document.createElement('canvas')
-  canvas.width = ancho
-  canvas.height = alto
-  const ctx = canvas.getContext('2d')!
-
-  // Cielo
+function dibujarCielo(ctx: CanvasRenderingContext2D, ancho: number, alto: number) {
   const cielo = ctx.createLinearGradient(0, 0, 0, alto)
-  cielo.addColorStop(0, '#0b0618')
-  cielo.addColorStop(1, '#4c1d95')
+  cielo.addColorStop(0, '#120a2e')
+  cielo.addColorStop(0.75, '#3b2470')
+  cielo.addColorStop(1, '#6d4bb0')
   ctx.fillStyle = cielo
   ctx.fillRect(0, 0, ancho, alto)
 
-  // Luna
-  ctx.fillStyle = '#f5f3ff'
-  ctx.shadowColor = '#c4b5fd'
-  ctx.shadowBlur = 40
+  ctx.fillStyle = '#e9e4ff'
+  for (let i = 0; i < 40; i++) {
+    ctx.fillRect(Math.random() * ancho, Math.random() * alto * 0.5, 2, 2)
+  }
+}
+
+// Luna creciente: un círculo claro al que se le "borra" otro círculo corrido.
+function dibujarLuna(ctx: CanvasRenderingContext2D, x: number, y: number, radio: number) {
+  ctx.save()
+  ctx.fillStyle = '#fdf4ff'
+  ctx.shadowColor = '#e9d5ff'
+  ctx.shadowBlur = 30
   ctx.beginPath()
-  ctx.arc(ancho * 0.8, alto * 0.2, 38, 0, Math.PI * 2)
+  ctx.arc(x, y, radio, 0, Math.PI * 2)
   ctx.fill()
+  ctx.globalCompositeOperation = 'destination-out'
   ctx.shadowBlur = 0
+  ctx.beginPath()
+  ctx.arc(x + radio * 0.45, y - radio * 0.2, radio * 0.9, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+}
 
-  // Edificios con su grilla de ventanas
+// Postes de luz con cables que cuelgan entre poste y poste.
+function dibujarPostes(ctx: CanvasRenderingContext2D, ancho: number, alto: number) {
+  const postes = [ancho * 0.14, ancho * 0.36, ancho * 0.62]
+  const base = alto
+  const tope = alto * 0.42
+  ctx.strokeStyle = '#0b0618'
+  ctx.lineWidth = 4
+  for (const x of postes) {
+    ctx.beginPath()
+    ctx.moveTo(x, base)
+    ctx.lineTo(x, tope)
+    ctx.moveTo(x - 22, tope + 12)
+    ctx.lineTo(x + 22, tope + 12)
+    ctx.stroke()
+  }
+  ctx.lineWidth = 1.5
+  for (const altura of [tope + 12, tope + 30]) {
+    for (let i = 0; i < postes.length; i++) {
+      const desde = postes[i]
+      const hasta = postes[i + 1] ?? ancho + 40
+      ctx.beginPath()
+      ctx.moveTo(desde, altura)
+      ctx.quadraticCurveTo((desde + hasta) / 2, altura + 26, hasta, altura)
+      ctx.stroke()
+    }
+  }
+}
+
+// Ciudad nocturna violeta para el monitor. "actualizar" prende y apaga algunas ventanas.
+export function crearTexturaCiudad(ancho = 1024, alto = 576) {
+  const { canvas, ctx } = crearLienzo(ancho, alto)
+  dibujarCielo(ctx, ancho, alto)
+  dibujarLuna(ctx, ancho * 0.42, alto * 0.24, 30)
+
+  // Edificios con su grilla de ventanas (más altos hacia la derecha, como en la referencia)
   const ventanas: Ventana[] = []
-  let x = 0
+  let x = ancho * 0.05
   while (x < ancho) {
-    const anchoEdificio = 60 + Math.random() * 80
-    const altoEdificio = alto * (0.3 + Math.random() * 0.55)
-    ctx.fillStyle = '#120a26'
-    ctx.fillRect(x, alto - altoEdificio, anchoEdificio, altoEdificio)
+    const anchoEdificio = 50 + Math.random() * 70
+    const altura = alto * (0.15 + Math.random() * 0.2 + (x / ancho) * 0.35)
+    ctx.fillStyle = '#140c2a'
+    ctx.fillRect(x, alto - altura, anchoEdificio, altura)
 
-    for (let vy = alto - altoEdificio + 14; vy < alto - 16; vy += 22) {
-      for (let vx = x + 10; vx < x + anchoEdificio - 14; vx += 18) {
+    for (let vy = alto - altura + 12; vy < alto - 14; vy += 20) {
+      for (let vx = x + 8; vx < x + anchoEdificio - 12; vx += 16) {
         ventanas.push({
           x: vx,
           y: vy,
-          encendida: Math.random() < 0.45,
+          encendida: Math.random() < 0.4,
           color: COLORES_VENTANA[Math.floor(Math.random() * COLORES_VENTANA.length)],
         })
       }
     }
-    x += anchoEdificio + 4
+    x += anchoEdificio + 6
   }
 
   function pintar(v: Ventana) {
     ctx.fillStyle = v.encendida ? v.color : APAGADA
-    ctx.fillRect(v.x, v.y, 9, 12)
+    ctx.fillRect(v.x, v.y, 8, 11)
   }
   ventanas.forEach(pintar)
+  dibujarPostes(ctx, ancho, alto)
 
   const textura = nuevaTextura(canvas)
 
