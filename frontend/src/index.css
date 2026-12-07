@@ -51,3 +51,47 @@ dialog::backdrop {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Saludo escrito a mano: el contorno de las letras se "dibuja" animando el trazo punteado
+   (un solo guion largo que se va corriendo) y una máscara que avanza de izquierda a derecha. */
+.saludo-trazo {
+  fill: transparent;
+  stroke: #fde68a;
+  stroke-width: 1.6;
+  stroke-dasharray: 700;
+  stroke-dashoffset: 700;
+  filter: drop-shadow(0 0 6px rgb(253 230 138 / 0.7));
+  animation:
+    saludo-escribir 3s ease-in-out forwards,
+    saludo-rellenar 1s ease 2.6s forwards;
+}
+
+.saludo-mascara {
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  animation: saludo-revelar 3s linear forwards;
+}
+
+@keyframes saludo-escribir {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes saludo-rellenar {
+  to {
+    fill: #fde68a;
+  }
+}
+
+@keyframes saludo-revelar {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saludo-trazo {
+    animation-delay: 0s;
+  }
+}

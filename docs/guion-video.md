@@ -72,7 +72,7 @@ real, funcionando ahí mismo."
 Seguir con los bloques 2 y 3 usando la app dentro del monitor (o en `/app`, si se
 lee mejor en la grabación).
 
-**Bloque 5 (1:40 a 2:00):** scrollear hasta el final: el cielo violeta y el árbol.
+**Bloque 5 (1:40 a 2:00):** scrollear hasta meterse en la pantalla: el árbol se arma solo y se escribe "¡Felices fiestas!".
 *Voz:* "El 3D se carga con lazy loading y tiene una versión simple para celulares;
 la app funciona sola en /app. En el README está cada decisión con su porqué.
 ¡Felices fiestas, y ojalá nos veamos en Kala.init!"

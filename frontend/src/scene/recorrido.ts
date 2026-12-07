@@ -18,14 +18,17 @@ export const RECORRIDO: PuntoClave[] = [
   // Frente al monitor: la app ocupa la vista y la cámara queda quieta
   { progreso: 0.4, posicion: [0, 1.27, 0.98], mira: [0, 1.27, -0.2], parallax: 0 },
   { progreso: 0.58, posicion: [0, 1.27, 0.98], mira: [0, 1.27, -0.2], parallax: 0 },
-  // Salida hacia el cielo
-  { progreso: 0.78, posicion: [0, 6, 5], mira: [0, 9, -3], parallax: 0.8 },
-  // Final: el árbol
-  { progreso: 1, posicion: [0, 12.6, 1.5], mira: [0, 12.3, -6], parallax: 1 },
+  // Adentro de la pantalla: tan cerca que la pantalla tapa toda la vista (ahí aparece el árbol)
+  { progreso: 0.74, posicion: [0, 1.27, 0.38], mira: [0, 1.27, -0.2], parallax: 0 },
+  { progreso: 1, posicion: [0, 1.27, 0.38], mira: [0, 1.27, -0.2], parallax: 0 },
 ]
 
 // Tramo del scroll en el que la app del monitor está encendida y se puede usar.
 export const TRAMO_MONITOR = { desde: 0.37, hasta: 0.61 }
+
+// Desde acá la pantalla se oscurece mientras la cámara entra, y en ENTRADA_PANTALLA.hasta
+// aparece la capa con el árbol (ya estamos "adentro").
+export const ENTRADA_PANTALLA = { desde: 0.62, hasta: 0.74 }
 
 // Arranca y frena suave (en vez de velocidad constante).
 function suavizar(u: number): number {

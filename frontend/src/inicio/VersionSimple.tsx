@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { SaludoEscrito } from '../shared/SaludoEscrito'
 import { NOMBRE } from './LoaderNombre'
 
 /**
@@ -25,7 +26,7 @@ export function VersionSimple() {
         Entrar a la app
       </Link>
 
-      <p className="text-2xl font-semibold text-aviso">¡Felices fiestas!</p>
+      <SaludoEscrito className="w-full max-w-md" />
     </main>
   )
 }

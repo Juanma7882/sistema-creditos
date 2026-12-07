@@ -3,21 +3,22 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { NOMBRE } from '../inicio/LoaderNombre'
 import { Escena } from './Escena'
-import { TRAMO_MONITOR } from './recorrido'
+import { PantallaNavidad } from './final/PantallaNavidad'
+import { ENTRADA_PANTALLA, TRAMO_MONITOR } from './recorrido'
 
-type Seccion = 'cuarto' | 'monitor' | 'cielo' | 'final'
+type Seccion = 'cuarto' | 'monitor' | 'entrando' | 'final'
 
 function seccionDe(progreso: number): Seccion {
   if (progreso < TRAMO_MONITOR.desde) return 'cuarto'
   if (progreso <= TRAMO_MONITOR.hasta) return 'monitor'
-  if (progreso < 0.9) return 'cielo'
+  if (progreso < ENTRADA_PANTALLA.hasta) return 'entrando'
   return 'final'
 }
 
 const LEYENDAS: Record<Seccion, string> = {
   cuarto: 'Scrolleá para entrar ↓',
-  monitor: 'Esta es la app real: probala acá mismo. Seguí scrolleando para salir ↓',
-  cielo: '↓',
+  monitor: 'Esta es la app real: probala acá mismo. Seguí scrolleando para entrar a la pantalla ↓',
+  entrando: '↓',
   final: '',
 }
 
@@ -53,10 +54,12 @@ export default function Experiencia({ onLista }: { onLista: () => void }) {
 
       {/* Sin aria-hidden: el Html de drei pone acá adentro el iframe de la app, que tiene que ser accesible. */}
       <div className="fixed inset-0">
-        <Canvas dpr={[1, 1.5]} camera={{ fov: 45, position: [3.4, 2.5, 4.4] }} onCreated={onLista}>
+        <Canvas dpr={[1, 1.5]} camera={{ fov: 45, position: [0.3, 1.75, 4.2] }} onCreated={onLista}>
           <Escena progreso={progreso} />
         </Canvas>
       </div>
+
+      <PantallaNavidad activa={seccion === 'final'} />
 
       {/* Solo genera el largo del scroll: 7 pantallas de alto. */}
       <div style={{ height: '700vh' }} />

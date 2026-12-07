@@ -52,19 +52,6 @@ export function crearTexturaTexto(texto: string, opciones: OpcionesTexto = {}) {
   return { textura: nuevaTextura(canvas), aspecto: canvas.width / canvas.height }
 }
 
-// Círculo difuminado para los copos: sin esto, cada punto se dibuja como un cuadrado.
-export function crearTexturaCopo() {
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 32
-  const ctx = canvas.getContext('2d')!
-  const degradado = ctx.createRadialGradient(16, 16, 0, 16, 16, 16)
-  degradado.addColorStop(0, 'rgba(255,255,255,1)')
-  degradado.addColorStop(1, 'rgba(255,255,255,0)')
-  ctx.fillStyle = degradado
-  ctx.fillRect(0, 0, 32, 32)
-  return nuevaTextura(canvas)
-}
-
 interface Ventana {
   x: number
   y: number
@@ -89,20 +76,25 @@ function dibujarCielo(ctx: CanvasRenderingContext2D, ancho: number, alto: number
   }
 }
 
-// Luna creciente: un círculo claro al que se le "borra" otro círculo corrido.
+// Luna creciente: un círculo claro al que se le "borra" otro círculo corrido. Se dibuja en un
+// canvas aparte y después se pega: si se borrara sobre el cielo, quedaría un agujero negro.
 function dibujarLuna(ctx: CanvasRenderingContext2D, x: number, y: number, radio: number) {
+  const lado = radio * 4
+  const luna = crearLienzo(lado, lado)
+  const centro = lado / 2
+  luna.ctx.fillStyle = '#fdf4ff'
+  luna.ctx.beginPath()
+  luna.ctx.arc(centro, centro, radio, 0, Math.PI * 2)
+  luna.ctx.fill()
+  luna.ctx.globalCompositeOperation = 'destination-out'
+  luna.ctx.beginPath()
+  luna.ctx.arc(centro + radio * 0.45, centro - radio * 0.2, radio * 0.9, 0, Math.PI * 2)
+  luna.ctx.fill()
+  // El resplandor se aplica al pegarla: así sigue la forma de la medialuna.
   ctx.save()
-  ctx.fillStyle = '#fdf4ff'
   ctx.shadowColor = '#e9d5ff'
-  ctx.shadowBlur = 30
-  ctx.beginPath()
-  ctx.arc(x, y, radio, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.globalCompositeOperation = 'destination-out'
-  ctx.shadowBlur = 0
-  ctx.beginPath()
-  ctx.arc(x + radio * 0.45, y - radio * 0.2, radio * 0.9, 0, Math.PI * 2)
-  ctx.fill()
+  ctx.shadowBlur = radio
+  ctx.drawImage(luna.canvas, x - centro, y - centro)
   ctx.restore()
 }
 

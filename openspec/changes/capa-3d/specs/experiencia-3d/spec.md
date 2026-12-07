@@ -18,7 +18,7 @@ cada 500 ms con un fundido.
 
 ### Requirement: Recorrido con scroll
 El scroll SHALL mover la cámara desde la vista del cuarto hasta el monitor, donde
-la app de crédito queda usable, y después hacia el cielo y el árbol final.
+la app de crédito queda usable, y después se mete en la pantalla, donde está el árbol final.
 
 #### Scenario: App dentro del monitor
 - **WHEN** la cámara llega al monitor

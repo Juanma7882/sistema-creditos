@@ -10,12 +10,7 @@ import { Escritorio } from './cuarto/Escritorio'
 import { Monitor } from './cuarto/Monitor'
 import { Pared } from './cuarto/Pared'
 import { Teclado } from './cuarto/Teclado'
-import { Arbol } from './final/Arbol'
-import { FelicesFiestas } from './final/FelicesFiestas'
-import { Nieve } from './final/Nieve'
 import { RigCamara } from './RigCamara'
-
-const POSICION_ARBOL: [number, number, number] = [0, 10.6, -6]
 
 export function Escena({ progreso }: { progreso: RefObject<number> }) {
   const [calidadAlta, setCalidadAlta] = useState(true)
@@ -51,9 +46,6 @@ export function Escena({ progreso }: { progreso: RefObject<number> }) {
       <Sparkles count={30} scale={[6, 3, 4]} position={[0, 1.6, 0]} size={2} speed={0.3} color="#c4b5fd" />
 
       <Stars radius={60} depth={40} count={2500} factor={3} saturation={0.4} fade speed={0.6} />
-      <Arbol posicion={POSICION_ARBOL} />
-      <Nieve centro={[POSICION_ARBOL[0], POSICION_ARBOL[1], POSICION_ARBOL[2]]} />
-      <FelicesFiestas posicion={[0, 14.4, -6]} />
 
       {/* Bloom: solo brillan los colores que superan 1 (luminanceThreshold). */}
       {calidadAlta && (

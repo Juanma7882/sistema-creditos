@@ -9,7 +9,7 @@
 - [x] 2.2 Cuarto, escritorio, monitor con ciudad, teclado RGB, auriculares con orejas, control neón
 - [x] 2.3 Carteles "LEVEL UP" y "PLAY. FOCUS. WIN. REPEAT." con parpadeo de neón
 - [x] 2.4 App interactiva dentro del monitor (iframe)
-- [x] 2.5 Cielo violeta, árbol con luces, nieve, "¡Felices fiestas!" y partículas
+- [x] 2.5 Entrada a la pantalla; adentro, árbol 2D que se arma, nieve y "¡Felices fiestas!" escrito a mano
 - [x] 2.6 Bloom + PerformanceMonitor
 
 ## 3. Verificación

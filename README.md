@@ -75,7 +75,7 @@ app/                  store de Redux y hooks tipados
 features/solicitudes/ api, slice, esquema Zod, hook de simulación, componentes y páginas
 shared/               formato es-AR, banner de error, layout, límite de error
 inicio/               elige entre el recorrido 3D y la versión simple; loader con el nombre
-scene/                escena 3D: recorrido, cámara, cuarto/ (objetos) y final/ (árbol, nieve, saludo)
+scene/                escena 3D: recorrido, cámara, cuarto/ (objetos) y final/ (árbol adentro de la pantalla)
 ```
 
 ## API
@@ -205,13 +205,21 @@ Valores verificados en los tests:
   es el nativo del navegador; la cámara se acerca con un suavizado que se comporta
   igual a cualquier cantidad de FPS.
 - **Todo hecho con código:** geometrías básicas de three.js y texturas dibujadas con
-  canvas 2D (mural pixelado, carteles, polaroids, notas, ciudad nocturna, copos). No hay modelos ni fuentes que
-  descargar.
+  canvas 2D (mural pixelado, carteles, polaroids, notas, ciudad nocturna). No hay
+  modelos ni fuentes que descargar.
+- **El final está adentro del monitor:** después de la app, la cámara se mete en la
+  pantalla (un velo la oscurece mientras se acerca) y, cuando la pantalla ya tapa toda
+  la vista, aparece una capa HTML encima del 3D con el árbol y el saludo. El árbol es
+  canvas 2D (agujas sobre un cono, luces en espiral que "arman" el árbol, adornos,
+  cinta y moño) y se vuelve a armar cada vez que se entra. Está inspirado en el pen
+  *Christmas Tree 2026* de NANOUU, reescrito y simplificado. El saludo se escribe
+  animando el trazo de un SVG, como en el pen *Escritura animada* de Carmen Ansio; en
+  vez de un trazo dibujado a mano, se anima el contorno de una fuente cursiva del sistema.
 - **Bloom selectivo:** solo brillan los materiales con color mayor a 1; el resto de
   la escena no se lava.
 - **Rendimiento:** resolución limitada a 1,5x y `PerformanceMonitor`: si caen los FPS,
-  se apaga el bloom y baja la resolución. Las teclas del teclado y las luces del árbol
-  son mallas instanciadas (una sola llamada de dibujo cada una).
+  se apaga el bloom y baja la resolución. Las teclas del teclado son una malla instanciada
+  (una sola llamada de dibujo). El árbol solo se dibuja mientras se ve.
 
 ### Infra
 
