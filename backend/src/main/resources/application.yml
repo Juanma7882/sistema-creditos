@@ -1,0 +1,19 @@
+# Los datos de conexión vienen de variables de entorno (Docker Compose las define).
+# Los valores por defecto sirven solo para correr en local; no son credenciales reales.
+spring:
+  application:
+    name: solicitudes-credito
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/solicitudes}
+    username: ${DB_USER:solicitudes}
+    password: ${DB_PASSWORD:solicitudes}
+  jpa:
+    # El esquema lo maneja Flyway; Hibernate solo verifica que la entidad coincida.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+server:
+  port: 8080
