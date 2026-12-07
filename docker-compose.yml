@@ -1,0 +1,42 @@
+# Levanta todo con: docker compose up --build
+# App en http://localhost:8090
+#
+# Las credenciales por defecto son solo para desarrollo local (no son secretos reales).
+# Para cambiarlas, copiá .env.example a .env y editalo.
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-solicitudes}
+      POSTGRES_USER: ${POSTGRES_USER:-solicitudes}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-solicitudes}
+    volumes:
+      - datos-db:/var/lib/postgresql/data
+    # El backend espera a que esto dé OK; así Flyway no intenta migrar una base que todavía no acepta conexiones.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-solicitudes}
+      DB_USER: ${POSTGRES_USER:-solicitudes}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-solicitudes}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      # Único puerto publicado: el navegador solo habla con nginx. Backend y base quedan en la red interna.
+      - "${APP_PORT:-8090}:80"
+    depends_on:
+      - backend
+
+volumes:
+  datos-db:

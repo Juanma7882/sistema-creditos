@@ -6,7 +6,8 @@
 ## Proyecto
 
 - **Qué es:** mini feature full stack de solicitudes de crédito (pantalla, endpoint y base), con una capa 3D opcional. Para Kala.init.
-- **Estado:** etapas 1 (backend) y 2 (frontend) terminadas el 2026-12-07. Sigue la etapa 3: Docker + README.
+- **Estado:** etapas 1 a 3 (backend, frontend, Docker + README) terminadas el 2026-12-07. Sigue la etapa 4: capa 3D.
+- **Levantar:** `docker compose up --build` → http://localhost:8090
 
 ## Stack
 

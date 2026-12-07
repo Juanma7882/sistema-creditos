@@ -1,0 +1,228 @@
+# Solicitudes de crédito: mini feature full stack
+
+Pantalla, endpoint y base de datos para cargar solicitudes de crédito, calcular la
+cuota con sistema francés y gestionarlas: crear, listar con filtro por estado,
+editar solo las pendientes y borrar con confirmación.
+
+Hecha por mi cuenta durante la selección de Kala.init, siguiendo una consigna
+parecida a la de la semana 4 del programa. Todos los datos de ejemplo son ficticios.
+
+---
+
+## Levantarlo
+
+Requisito: Docker.
+
+```bash
+docker compose up --build
+```
+
+Abrir **http://localhost:8090**.
+
+Levanta tres contenedores: PostgreSQL, el backend (Spring Boot) y el frontend
+(nginx sirviendo React). Para apagarlo: `docker compose down` (con `-v` también
+borra los datos).
+
+> El puerto se cambia con `APP_PORT` en un archivo `.env` (ver `.env.example`).
+
+## Correr los tests
+
+```bash
+cd backend && ./mvnw verify     # 19 tests: cálculo de cuota + integración con MockMvc y H2
+cd frontend && npm ci && npm test   # 14 tests: formato, reducers y formulario
+```
+
+En Windows sin Git Bash: `mvnw.cmd verify`. No hace falta tener Maven instalado.
+
+---
+
+## Stack
+
+| Capa | Tecnología |
+|---|---|
+| Backend | Java 21, Spring Boot 3.5, Spring Data JPA, Bean Validation, Flyway, Maven Wrapper |
+| Base | PostgreSQL 17 (H2 en modo PostgreSQL solo para tests) |
+| Frontend | React 19 + TypeScript, Vite, Redux Toolkit, React Router, Zod, Tailwind CSS |
+| Tests | JUnit 5 + MockMvc · Vitest + Testing Library |
+| Infra | Docker Compose, nginx |
+
+## Arquitectura
+
+```
+Navegador ──► nginx (:8090) ──┬─► archivos de React (build de Vite)
+                              └─► /api/* ──► Spring Boot (:8080) ──► PostgreSQL
+                                             controller → service → repository
+                                                           └─► CalculadoraCuota
+```
+
+Solo nginx está publicado. El backend y la base quedan en la red interna de Docker.
+
+**Backend** (`backend/src/main/java/com/banco/solicitudes/`)
+
+```
+solicitud/   controller, service (@Transactional), repository, entidad, excepciones 404/409
+  dto/       records de entrada y salida con Bean Validation
+calculo/     CalculadoraCuota: Java puro, sin Spring, fácil de testear
+error/       ManejadorErrores: toda excepción sale con el mismo formato JSON
+```
+
+**Frontend** (`frontend/src/`)
+
+```
+app/                  store de Redux y hooks tipados
+features/solicitudes/ api, slice, esquema Zod, hook de simulación, componentes y páginas
+shared/               formato es-AR, banner de error, layout, límite de error
+```
+
+## API
+
+| Método | Ruta | Respuestas |
+|---|---|---|
+| `GET` | `/api/solicitudes?estado=PENDIENTE` | 200 (filtro opcional) |
+| `GET` | `/api/solicitudes/{id}` | 200 · 404 |
+| `POST` | `/api/solicitudes` | 201 + `Location` · 400 |
+| `PUT` | `/api/solicitudes/{id}` | 200 · 400 · 404 · 409 si ya no está pendiente |
+| `DELETE` | `/api/solicitudes/{id}` | 204 · 404 |
+| `POST` | `/api/solicitudes/simulacion` | 200 · 400 (calcula sin guardar) |
+
+Ejemplo de alta:
+
+```json
+{ "nombreSolicitante": "Ana Prueba", "dni": "12345678", "monto": "150000.50", "plazoMeses": 12, "tasaAnual": "75.5" }
+```
+
+Todos los errores tienen la misma forma:
+
+```json
+{
+  "estado": 400,
+  "error": "Bad Request",
+  "mensaje": "Hay datos inválidos",
+  "errores": [{ "campo": "dni", "motivo": "El DNI debe tener 7 u 8 dígitos, sin puntos" }]
+}
+```
+
+## Cálculo de la cuota
+
+Sistema francés (cuota fija):
+
+```
+cuota = monto × i × (1 + i)^n / ((1 + i)^n − 1)
+i = tasa nominal anual / 100 / 12        n = plazo en meses
+```
+
+- Todo en `BigDecimal`. Las cuentas intermedias usan 34 dígitos de precisión
+  (`MathContext.DECIMAL128`) y se redondea **una sola vez, al final**, a 2 decimales
+  con `HALF_UP`.
+- **Tasa 0:** la fórmula dividiría por cero, así que la cuota es `monto / plazo`.
+- **Total a pagar = cuota × plazo**, o sea lo que la persona paga de verdad. Con tasa
+  0 y una división que no da exacta puede quedar centavos abajo del monto
+  (1000 en 3 cuotas → 333,33 × 3 = 999,99). Está documentado en un test.
+
+Valores verificados en los tests:
+
+| Monto | Tasa anual | Plazo | Cuota | Total |
+|---|---|---|---|---|
+| 100.000 | 12 % | 12 | 8.884,88 | 106.618,56 |
+| 500.000 | 60 % | 24 | 36.235,45 | 869.650,80 |
+| 1.200 | 0 % | 12 | 100,00 | 1.200,00 |
+
+---
+
+## Decisiones y por qué
+
+### Backend
+
+- **`BigDecimal` siempre, y `NUMERIC(15,2)` en la base.** `double` no representa
+  bien los decimales (0,1 + 0,2 ≠ 0,3); con plata eso no es aceptable.
+- **El cálculo en una clase aparte (`CalculadoraCuota`).** No depende de Spring ni
+  de la base: se testea con un `new` y valores conocidos.
+- **Endpoint de simulación.** El front muestra la cuota mientras escribís sin repetir
+  el cálculo en JavaScript. Hay una sola implementación y vive en el backend.
+- **El `PUT` también recibe el estado.** Así se aprueba o rechaza una solicitud
+  pendiente; desde ese momento cualquier edición devuelve **409**.
+- **`@Transactional` en cada método del servicio**, con `readOnly` en las lecturas.
+  Queda explícito qué escribe y qué no. La simulación no lleva transacción porque no
+  toca la base.
+- **La API devuelve DTOs (records), nunca la entidad.** El contrato JSON no cambia
+  si cambia la tabla.
+- **Flyway + `ddl-auto: validate`.** El esquema lo define la migración versionada;
+  Hibernate solo verifica que la entidad coincida.
+- **Los tests usan H2 en modo PostgreSQL con la misma migración.** El SQL de la
+  migración también queda probado. Además lo verifiqué contra PostgreSQL real con
+  Docker.
+- **Restricciones `CHECK` en la tabla.** Son una segunda barrera por si alguien
+  escribe en la base sin pasar por la API.
+- **Sin Lombok.** Prefiero que el código sea explícito y fácil de seguir.
+
+### Frontend
+
+- **El front no hace cuentas con dinero.** Solo formatea con
+  `Intl.NumberFormat('es-AR')` lo que devuelve el backend.
+- **El dinero viaja como texto** (`"150000.50"`). Jackson lo convierte directo a
+  `BigDecimal`, sin pasar nunca por un número de punto flotante.
+- **Redux guarda la lista y el estado de cada operación** (`listado`, `guardado`,
+  `borrado`: inactivo / cargando / éxito / error). El contenido del formulario va en
+  estado local: solo le importa a esa pantalla.
+- **Rutas con React Router** (`/app`, `/app/nueva`, `/app/:id/editar`). El filtro va
+  en la URL (`?estado=APROBADA`): se puede compartir y sobrevive a un F5.
+- **Lazy loading por ruta.** Las páginas de formulario (y Zod, que solo usan ellas)
+  son un archivo aparte que se descarga recién al crear o editar. Un `Suspense` muestra
+  "Cargando…" y un límite de error cubre el caso de que la descarga falle.
+- **Zod con las mismas reglas que Bean Validation.** Avisa antes de enviar; igual el
+  backend valida todo, porque el front es comodidad y no seguridad. Si el backend
+  responde 400, el error se pinta debajo del campo que corresponde.
+- **Vista previa de la cuota con debounce y cancelación.** Espera 400 ms sin cambios
+  antes de pedir y cancela el pedido anterior con `AbortController`, así nunca se
+  muestra una cuota que no corresponde a lo que está escrito.
+- **El slice ignora respuestas viejas.** Si cambiás el filtro rápido, solo cuenta la
+  respuesta del último pedido (se compara el `requestId`).
+- **Confirmación con `<dialog>` nativo.** El navegador ya resuelve el foco atrapado
+  y el cierre con Escape, sin sumar una librería.
+- **Accesibilidad básica.** Labels asociados, errores con `aria-describedby`, foco al
+  primer error, estado con texto y no solo con color, banners con `role="alert"`,
+  enlace "Saltar al contenido" y respeto de "reducir movimiento".
+
+### Infra
+
+- **Un solo puerto publicado.** nginx sirve el front y reenvía `/api` al backend:
+  el navegador ve un solo origen, así que no hace falta configurar CORS.
+- **Builds de varias etapas.** Se compila con JDK y Node, y se ejecuta con JRE y
+  nginx. Primero se copian `pom.xml` y `package-lock.json`, así Docker reutiliza la
+  capa de dependencias si solo cambió el código.
+- **Healthcheck de PostgreSQL.** El backend arranca cuando la base acepta conexiones,
+  y así Flyway no falla al iniciar.
+- **Sin credenciales reales en el repo.** El compose trae valores de desarrollo que
+  se reemplazan con un `.env`, que está en `.gitignore`.
+
+## Qué dejé afuera (y qué haría después)
+
+- Tabla de cuotas mes a mes (amortización).
+- Paginación del listado.
+- Bloqueo optimista con `@Version`: hoy, si dos personas editan a la vez, gana la última.
+- Autenticación y auditoría de quién aprueba.
+- Tests end-to-end con Playwright y CI en GitHub Actions.
+
+## Desarrollo sin Docker
+
+```bash
+# Backend: necesita un PostgreSQL. La conexión se configura con DB_URL, DB_USER y DB_PASSWORD.
+cd backend && ./mvnw spring-boot:run
+
+# Frontend: Vite reenvía /api a API_URL (por defecto http://localhost:8080).
+cd frontend && npm ci && npm run dev
+```
+
+## Estructura del repo
+
+```
+backend/     API Spring Boot
+frontend/    React + Vite (la capa 3D va a ir en frontend/src/scene/)
+openspec/    especificaciones de cada etapa, escritas antes de programar
+docs/        guion del video
+```
+
+## Uso de IA
+
+Usé IA como asistente para escribir código y documentación. Las decisiones las tomé
+yo, revisé cada etapa antes de avanzar y puedo explicar cada línea del proyecto.
