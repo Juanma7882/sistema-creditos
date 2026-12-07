@@ -1,0 +1,9 @@
+piso
+paredBorde
+paredLado
+paredEsqAI
+paredEsqAD
+paredEsqBI
+paredEsqBD
+paredFrenteA
+paredFrenteB

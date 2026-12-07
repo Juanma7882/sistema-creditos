@@ -20,6 +20,10 @@ docker compose up --build
 Abrir **http://localhost:8090**: arranca un recorrido 3D con la app adentro del monitor.
 Para ir directo a la app: **http://localhost:8090/app** (o el botón "Saltar intro").
 
+**Nueva solicitud es una sala de banco jugable:** caminás con las flechas o WASD hasta
+la mesa con el signo **!** y apretás **E** (o "Usar la mesa") para completar la hoja.
+El botón "Usar formulario clásico" lleva al formulario de siempre.
+
 Levanta tres contenedores: PostgreSQL, el backend (Spring Boot) y el frontend
 (nginx sirviendo React). Para apagarlo: `docker compose down` (con `-v` también
 borra los datos).
@@ -30,7 +34,7 @@ borra los datos).
 
 ```bash
 cd backend && ./mvnw verify     # 19 tests: cálculo de cuota + integración con MockMvc y H2
-cd frontend && npm ci && npm test   # 24 tests: formato, reducers, formulario, recorrido 3D y detección
+cd frontend && npm ci && npm test   # 66 tests: formato, reducers, formulario, recorrido 3D, sala y detección
 ```
 
 En Windows sin Git Bash: `mvnw.cmd verify`. No hace falta tener Maven instalado.
@@ -45,6 +49,7 @@ En Windows sin Git Bash: `mvnw.cmd verify`. No hace falta tener Maven instalado.
 | Base | PostgreSQL 17 (H2 en modo PostgreSQL solo para tests) |
 | Frontend | React 19 + TypeScript, Vite, Redux Toolkit, React Router, Zod, Tailwind CSS |
 | Capa 3D | three.js, React Three Fiber, drei, postprocessing (bloom) |
+| Sala de nueva solicitud | canvas 2D propio (sin librerías), piso y paredes CC0 de Kenney; muebles y personajes propios |
 | Tests | JUnit 5 + MockMvc · Vitest + Testing Library |
 | Infra | Docker Compose, nginx |
 
@@ -76,6 +81,7 @@ features/solicitudes/ api, slice, esquema Zod, hook de simulación, componentes 
 shared/               formato es-AR, banner de error, layout, límite de error
 inicio/               elige entre el recorrido 3D y la versión simple; loader con el nombre
 scene/                escena 3D: recorrido, cámara, cuarto/ (objetos) y final/ (árbol adentro de la pantalla)
+sala/                 sala jugable de nueva solicitud: mapa, movimiento, interacción, dibujo y la hoja
 ```
 
 ## API
@@ -221,6 +227,42 @@ Valores verificados en los tests:
   se apaga el bloom y baja la resolución. Las teclas del teclado son una malla instanciada
   (una sola llamada de dibujo). El árbol solo se dibuja mientras se ve.
 
+### Sala de nueva solicitud
+
+- **El formulario no cambia:** la hoja de la mesa es el mismo `FormularioSolicitud` dentro
+  de un `<dialog>` modal (trampa de foco y Escape sin código propio). El aspecto de papel
+  sale de redefinir los colores del tema en `.hoja`: las clases de Tailwind leen
+  variables, así que el formulario se ve crema sin tocarlo. El alta se comparte con el
+  modo clásico en el hook `useCrearSolicitud`.
+- **Canvas 2D y un loop propio** con `requestAnimationFrame`. La resolución lógica es
+  384 × 216 y se escala por un entero con `image-rendering: pixelated`, así el pixel art
+  queda nítido. Lo que cambia en cada cuadro vive en refs: React solo se re-renderiza
+  cuando cambia qué hay cerca o se abre la hoja.
+- **La lógica es pura y tiene tests:** el mapa es una grilla de datos, `mover()` recibe
+  jugador, teclas y tiempo y devuelve el jugador nuevo (colisión por eje, para deslizarse
+  contra las paredes; diagonal normalizada; paso de tiempo limitado), y `objetoCercano()`
+  decide si se puede usar la mesa o hablar con la empleada.
+- **El teclado escucha solo en el canvas**, no en `window`: las teclas del juego nunca
+  chocan con lo que se escribe en la hoja, y las flechas no desplazan la página.
+- **Formulario clásico automático** con "reducir movimiento", en celulares, sin canvas y
+  dentro de un iframe (el monitor del recorrido 3D muestra `/app`, y una sala jugable ahí
+  adentro no tendría sentido). `?modo=clasico` y `?modo=sala` fuerzan uno u otro.
+- **Lazy loading:** la sala es un archivo aparte (~7 KB comprimido, con los gráficos adentro).
+- **Gente en el banco:** la empleada, un guardia en la puerta, un ejecutivo de traje,
+  una clienta esperando y un señor en la cola. No se pueden atravesar y se puede hablar
+  con todos (E); si hay varios al alcance, gana el más cercano.
+- **Gráficos:** tiles de 16 px juntados en un atlas (origen de cada tile en
+  `frontend/src/sala/graficos/ORIGEN.md`). Piso y paredes: *Roguelike pack* de
+  [Kenney](https://www.kenney.nl), licencia
+  [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Los muebles son dibujo propio
+  (`frontend/scripts/dibujar-muebles.py`): mostrador con vidrio, mesa de formularios,
+  bancos, cajeros, dispenser, plantas, reloj, cartel, cuadros y alfombra. Los personajes son dibujo
+  propio, generados con `frontend/scripts/dibujar-personajes.py`: cada uno se arma con
+  piezas en texto (cabeza, torso, piernas) y su paleta de colores. El jugador camina en
+  4 direcciones (el costado izquierdo es el derecho espejado), y el resto se da vuelta
+  hacia el jugador cuando se le acerca. El diseño del salón
+  también es propio.
+
 ### Infra
 
 - **Un solo puerto publicado.** nginx sirve el front y reenvía `/api` al backend:
@@ -240,6 +282,7 @@ Valores verificados en los tests:
 - Bloqueo optimista con `@Version`: hoy, si dos personas editan a la vez, gana la última.
 - Autenticación y auditoría de quién aprueba.
 - Tests end-to-end con Playwright y CI en GitHub Actions.
+- En la sala: controles táctiles, sonido y llenar la solicitud hablando con la empleada.
 - En la capa 3D: la moneda animada al enviar y las interacciones chicas sobre los
   objetos, que eran los primeros recortes previstos.
 
@@ -257,7 +300,7 @@ cd frontend && npm ci && npm run dev
 
 ```
 backend/     API Spring Boot
-frontend/    React + Vite (la capa 3D va a ir en frontend/src/scene/)
+frontend/    React + Vite (capa 3D en frontend/src/scene/, sala en frontend/src/sala/)
 openspec/    especificaciones de cada etapa, escritas antes de programar
 docs/        guion del video
 ```

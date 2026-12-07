@@ -7,6 +7,7 @@
 
 - **Qué es:** mini feature full stack de solicitudes de crédito (pantalla, endpoint y base), con una capa 3D opcional. Para Kala.init.
 - **Estado:** etapas 1 a 4 terminadas el 2026-12-07 (la capa 3D tiene árbol y saludo provisionales hasta que lleguen las referencias del usuario).
+- **Sala de nueva solicitud** (cambio `sala-juego-solicitud`, 2026-12-07): `/app/nueva` es una sala 2D en pixel art (`frontend/src/sala/`, canvas propio, piso y paredes CC0 de Kenney; muebles y personajes propios generados con `frontend/scripts/dibujar-muebles.py` y `dibujar-personajes.py`, juntados por `armar-atlas.py`, que también genera `src/sala/atlas.ts`); la hoja de la mesa reusa `FormularioSolicitud`. `?modo=clasico` / `?modo=sala`.
 - **Levantar:** `docker compose up --build` → http://localhost:8090
 
 ## Stack

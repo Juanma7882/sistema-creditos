@@ -42,6 +42,43 @@ dialog::backdrop {
   backdrop-filter: blur(2px);
 }
 
+/* Sala del banco: pixel art nítido al escalar el canvas. */
+.sala-canvas {
+  image-rendering: pixelated;
+}
+
+/* Hoja de solicitud de la sala. Las utilidades de Tailwind leen los colores del tema como
+   variables (bg-fondo → var(--color-fondo)), así que redefinirlas acá vuelve "papel" al
+   formulario de siempre sin tocar sus clases. */
+.hoja {
+  --color-fondo: #fffdf6;
+  --color-superficie: #f7eed8;
+  --color-superficie-alta: #efe2c2;
+  --color-borde: #c9b48a;
+  --color-texto: #33281a;
+  --color-texto-suave: #75623f;
+  --color-acento: #6d28d9;
+  --color-acento-fuerte: #5b21b6;
+  --color-peligro: #b42318;
+  color-scheme: light;
+  width: min(42rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  margin: auto;
+  padding: 2rem;
+  overflow-y: auto;
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde);
+  border-radius: 4px;
+  /* Renglones suaves y una sombra apoyada, como una hoja sobre la mesa. */
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 31px, rgb(201 180 138 / 0.25) 31px 32px),
+    var(--color-superficie);
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 18px 40px rgb(0 0 0 / 0.45),
+    0 2px 6px rgb(0 0 0 / 0.3);
+}
+
 /* Respetar "reducir movimiento" del sistema operativo. */
 @media (prefers-reduced-motion: reduce) {
   *,
