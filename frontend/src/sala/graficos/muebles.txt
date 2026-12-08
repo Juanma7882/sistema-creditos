@@ -29,3 +29,17 @@ alfombraI
 alfombraD
 alfombraAbajoI
 alfombraAbajoD
+puertaArribaI
+puertaArribaD
+puertaAbajoI
+puertaAbajoD
+escritorioI
+escritorioC
+escritorioD
+sillon
+archiveroArriba
+archiveroAbajo
+bibliotecaArriba
+bibliotecaAbajo
+ventanaI
+ventanaD

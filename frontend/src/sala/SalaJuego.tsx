@@ -1,13 +1,18 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { AvisoSala } from './AvisoSala'
 import { ALTO_LOGICO, ANCHO_LOGICO, calcularCamara, dibujar } from './dibujo'
+import { Expediente } from './Expediente'
 import atlasUrl from './graficos/atlas.png'
 import { HojaSolicitud } from './HojaSolicitud'
-import { objetoCercano, type Interactuable } from './interaccion'
-import { crearMapa } from './mapa'
-import { crearJugador, mover, SIN_TECLAS, type Teclas } from './movimiento'
+import { objetoCercano, puertaPisada, type Interactuable } from './interaccion'
+import { crearSala, type IdHabitacion } from './mapa'
+import { crearJugador, mover, SIN_TECLAS, type Jugador, type Teclas } from './movimiento'
 
-const MAPA = crearMapa()
+const SALA = crearSala()
+
+// Fundido desde negro al cambiar de habitación; durante ese rato el personaje no se mueve.
+const MS_FUNDIDO = 250
 
 const DIRECCION_DE_TECLA: Record<string, keyof Teclas> = {
   arrowup: 'arriba',
@@ -21,28 +26,42 @@ const DIRECCION_DE_TECLA: Record<string, keyof Teclas> = {
 }
 const TECLAS_DE_USAR = new Set(['e', 'enter', ' '])
 
+function prefiereMenosMovimiento(): boolean {
+  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 interface Props {
-  // Dónde arranca el personaje, en tiles. Por defecto, la entrada (los tests lo ponen junto a la mesa).
-  inicio?: { x: number; y: number }
+  // Dónde arranca el personaje, en tiles, y en qué habitación. Por defecto, la entrada del salón
+  // (los tests lo ponen junto a la mesa, al escritorio o en una puerta).
+  inicio?: { x: number; y: number; habitacion?: IdHabitacion }
 }
 
 /**
- * Sala del banco: un canvas 2D con su propio loop (requestAnimationFrame).
- * Lo que cambia en cada cuadro (posición, teclas) vive en refs para no re-renderizar React
+ * Sala del banco: un canvas 2D con su propio loop (requestAnimationFrame) y dos habitaciones,
+ * el salón y la oficina, unidas por una puerta.
+ * Lo que cambia en cada cuadro (posición, teclas, habitación) vive en refs para no re-renderizar React
  * 60 veces por segundo; en el estado de React queda solo lo que cambia lo que se ve en HTML:
- * qué hay cerca, si alguien está hablando y si la hoja está abierta.
+ * la habitación (para anunciarla), qué hay cerca, si alguien habla y qué diálogo está abierto.
  */
-export default function SalaJuego({ inicio = MAPA.inicio }: Props) {
+export default function SalaJuego({ inicio = SALA.salon.inicio }: Props) {
   const navigate = useNavigate()
   const canvas = useRef<HTMLCanvasElement>(null)
-  const jugador = useRef(crearJugador(inicio.x, inicio.y))
+  const habitacionInicial = inicio.habitacion ?? 'salon'
+  const habitacionActual = useRef<IdHabitacion>(habitacionInicial)
+  const jugador = useRef<Jugador>(crearJugador(inicio.x, inicio.y))
   const teclas = useRef<Teclas>(SIN_TECLAS)
+  const fundidoHasta = useRef(0)
+  const [habitacion, setHabitacion] = useState<IdHabitacion>(habitacionInicial)
+  const [anuncioHabitacion, setAnuncioHabitacion] = useState('')
   const [cercano, setCercano] = useState<Interactuable | null>(() =>
-    objetoCercano(crearJugador(inicio.x, inicio.y), MAPA),
+    objetoCercano(crearJugador(inicio.x, inicio.y), SALA[habitacionInicial]),
   )
   const cercanoActual = useRef(cercano)
   const [hablando, setHablando] = useState(false)
+  const [ultimoAviso, setUltimoAviso] = useState<string | null>(null)
   const [hojaAbierta, setHojaAbierta] = useState(false)
+  const [versionHoja, setVersionHoja] = useState(0) // cambia al crear: la hoja vuelve en blanco
+  const [expedienteAbierto, setExpedienteAbierto] = useState(false)
   const pausada = useRef(false)
 
   // Loop de juego.
@@ -70,30 +89,52 @@ export default function SalaJuego({ inicio = MAPA.inicio }: Props) {
     ajustarTamano()
     window.addEventListener('resize', ajustarTamano)
 
+    function actualizarCercano() {
+      const cerca = objetoCercano(jugador.current, SALA[habitacionActual.current])
+      if (cerca !== cercanoActual.current) {
+        cercanoActual.current = cerca
+        setCercano(cerca)
+        setHablando(false)
+        setUltimoAviso(null)
+      }
+    }
+
     const arranque = performance.now()
     let anterior = arranque
     let pedido = 0
     function cuadro(ahora: number) {
       const dt = (ahora - anterior) / 1000
       anterior = ahora
-      if (!pausada.current) {
-        jugador.current = mover(jugador.current, teclas.current, dt, MAPA)
-        const cerca = objetoCercano(jugador.current, MAPA)
-        if (cerca !== cercanoActual.current) {
-          cercanoActual.current = cerca
-          setCercano(cerca)
-          setHablando(false)
+      if (!pausada.current && ahora >= fundidoHasta.current) {
+        const mapa = SALA[habitacionActual.current]
+        jugador.current = mover(jugador.current, teclas.current, dt, mapa)
+        const puerta = puertaPisada(jugador.current, mapa)
+        if (puerta) {
+          const { habitacion: destino, x, y, mira } = puerta.destino
+          habitacionActual.current = destino
+          jugador.current = { ...crearJugador(x, y), direccion: mira }
+          teclas.current = SIN_TECLAS // que no siga caminando de largo en la otra habitación
+          if (!prefiereMenosMovimiento()) fundidoHasta.current = ahora + MS_FUNDIDO
+          setHabitacion(destino)
+          setAnuncioHabitacion(SALA[destino].nombre)
         }
+        actualizarCercano()
       }
       if (atlasListo && ctx) {
+        const mapa = SALA[habitacionActual.current]
         ctx.setTransform(escala, 0, 0, escala, 0, 0)
         dibujar(ctx, atlas, {
-          mapa: MAPA,
+          mapa,
           jugador: jugador.current,
-          camara: calcularCamara(jugador.current, MAPA),
+          camara: calcularCamara(jugador.current, mapa),
           cercano: cercanoActual.current,
           tiempo: (ahora - arranque) / 1000,
         })
+        const falta = fundidoHasta.current - ahora
+        if (falta > 0) {
+          ctx.fillStyle = `rgba(0, 0, 0, ${falta / MS_FUNDIDO})`
+          ctx.fillRect(0, 0, ANCHO_LOGICO, ALTO_LOGICO)
+        }
       }
       pedido = requestAnimationFrame(cuadro)
     }
@@ -105,16 +146,21 @@ export default function SalaJuego({ inicio = MAPA.inicio }: Props) {
     }
   }, [])
 
-  // La sala toma el foco al entrar y lo recupera al cerrar la hoja. Corre después del efecto de
-  // HojaSolicitud (los hijos van primero), así que el <dialog> ya está cerrado y no lo bloquea.
+  // La sala toma el foco al entrar y lo recupera al cerrar la hoja o el expediente. Corre después del
+  // efecto de esos diálogos (los hijos van primero), así que el <dialog> ya está cerrado y no lo bloquea.
   useEffect(() => {
-    if (!hojaAbierta) canvas.current?.focus({ preventScroll: true })
-  }, [hojaAbierta])
+    if (!hojaAbierta && !expedienteAbierto) canvas.current?.focus({ preventScroll: true })
+  }, [hojaAbierta, expedienteAbierto])
 
-  function abrirHoja() {
+  function pausar() {
     teclas.current = SIN_TECLAS
     pausada.current = true
     setHablando(false)
+  }
+
+  function abrirHoja() {
+    pausar()
+    setUltimoAviso(null)
     setHojaAbierta(true)
   }
 
@@ -123,8 +169,25 @@ export default function SalaJuego({ inicio = MAPA.inicio }: Props) {
     setHojaAbierta(false)
   }
 
+  function alCrear() {
+    cerrarHoja()
+    setVersionHoja((v) => v + 1)
+    setUltimoAviso('Solicitud creada. La podés ver en la oficina.')
+  }
+
+  function abrirExpediente() {
+    pausar()
+    setExpedienteAbierto(true)
+  }
+
+  function cerrarExpediente() {
+    pausada.current = false
+    setExpedienteAbierto(false)
+  }
+
   function usar() {
     if (cercanoActual.current === 'mesa') abrirHoja()
+    else if (cercanoActual.current === 'escritorio') abrirExpediente()
     else if (cercanoActual.current) setHablando((antes) => !antes)
   }
 
@@ -145,38 +208,7 @@ export default function SalaJuego({ inicio = MAPA.inicio }: Props) {
     if (direccion) teclas.current = { ...teclas.current, [direccion]: false }
   }
 
-  const persona = MAPA.personas.find((p) => p.id === cercano)
-  let aviso: ReactNode
-  if (hablando && persona) {
-    aviso = (
-      <p>
-        <span className="font-semibold text-amber-300">{persona.nombre}:</span> {persona.frase}
-      </p>
-    )
-  } else if (cercano === 'mesa') {
-    aviso = (
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p>
-          <kbd className="rounded border border-white/60 px-1.5">E</kbd>: completar solicitud
-        </p>
-        <button
-          type="button"
-          onClick={abrirHoja}
-          className="rounded-md bg-amber-300 px-3 py-1 font-semibold text-black hover:bg-amber-200"
-        >
-          Usar la mesa
-        </button>
-      </div>
-    )
-  } else if (persona) {
-    aviso = (
-      <p>
-        <kbd className="rounded border border-white/60 px-1.5">E</kbd>: hablar con {persona.conQuien}
-      </p>
-    )
-  } else {
-    aviso = <p>Buscá la mesa con el signo ! para completar la solicitud.</p>
-  }
+  const persona = SALA[habitacion].personas.find((p) => p.id === cercano)
 
   return (
     <section aria-labelledby="titulo-sala" className="mx-auto max-w-4xl">
@@ -187,7 +219,8 @@ export default function SalaJuego({ inicio = MAPA.inicio }: Props) {
           </h1>
           <p id="instrucciones-sala" className="mt-1 text-sm text-texto-suave">
             Mové a tu personaje con las flechas o WASD. Acercate a la mesa con la hoja y apretá E para completar la
-            solicitud.
+            solicitud. Por la puerta “Gerencia” se pasa a la oficina, donde el escritorio sirve para ver y decidir las
+            solicitudes.
           </p>
         </div>
         <button
@@ -214,15 +247,30 @@ export default function SalaJuego({ inicio = MAPA.inicio }: Props) {
           }}
           className="sala-canvas block aspect-video w-full focus:outline-none focus-visible:ring-4 focus-visible:ring-acento/60"
         />
+        <p className="pointer-events-none absolute left-3 top-3 rounded bg-black/60 px-2 py-0.5 font-mono text-xs text-white/90">
+          {SALA[habitacion].nombre}
+        </p>
+        <p role="status" className="sr-only">
+          {anuncioHabitacion}
+        </p>
         <div
           aria-live="polite"
           className="absolute inset-x-3 bottom-3 rounded-lg border-2 border-white/80 bg-[#140f26]/90 px-4 py-2 font-mono text-sm text-white shadow-lg"
         >
-          {aviso}
+          <AvisoSala
+            cercano={cercano}
+            persona={persona}
+            hablando={hablando}
+            habitacion={habitacion}
+            ultimoAviso={ultimoAviso}
+            onUsarMesa={abrirHoja}
+            onUsarEscritorio={abrirExpediente}
+          />
         </div>
       </div>
 
-      <HojaSolicitud abierta={hojaAbierta} onCerrar={cerrarHoja} />
+      <HojaSolicitud key={versionHoja} abierta={hojaAbierta} onCerrar={cerrarHoja} onCreada={alCrear} />
+      <Expediente abierto={expedienteAbierto} onCerrar={cerrarExpediente} />
     </section>
   )
 }

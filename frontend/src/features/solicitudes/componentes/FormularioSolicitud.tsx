@@ -24,20 +24,31 @@ interface Props {
   // Devuelve el error si el guardado falló, para pintar los 400 en el momento del envío.
   onEnviar: (datos: DatosActualizacion) => Promise<ErrorApi | null>
   onCancelar: () => void
+  // Prefijo de los ids de los campos. Hace falta cuando hay dos formularios montados a la vez
+  // (en la sala, la hoja de la mesa y la edición del expediente).
+  prefijoIds?: string
 }
 
 const NOMBRE_ESTADO = { PENDIENTE: 'Pendiente', APROBADA: 'Aprobada', RECHAZADA: 'Rechazada' }
 
-function enfocarPrimerError(errores: ErroresFormulario) {
+function enfocarPrimerError(errores: ErroresFormulario, prefijo: string) {
   const primero = CAMPOS.find((campo) => errores[campo])
-  if (primero) document.getElementById(`campo-${primero}`)?.focus()
+  if (primero) document.getElementById(`${prefijo}campo-${primero}`)?.focus()
 }
 
 /**
  * El contenido del formulario vive en estado local (useState), no en Redux:
  * solo le importa a esta pantalla y cambia en cada tecla.
  */
-export function FormularioSolicitud({ modo, valoresIniciales, enviando, error, onEnviar, onCancelar }: Props) {
+export function FormularioSolicitud({
+  modo,
+  valoresIniciales,
+  enviando,
+  error,
+  onEnviar,
+  onCancelar,
+  prefijoIds = '',
+}: Props) {
   const [valores, setValores] = useState<ValoresFormulario>(valoresIniciales)
   const [errores, setErrores] = useState<ErroresFormulario>({})
   const formulario = useRef<HTMLFormElement>(null)
@@ -59,7 +70,7 @@ export function FormularioSolicitud({ modo, valoresIniciales, enviando, error, o
     if (!resultado.success) {
       const deZod = erroresDeZod(resultado.error)
       setErrores(deZod)
-      enfocarPrimerError(deZod)
+      enfocarPrimerError(deZod, prefijoIds)
       return
     }
     setErrores({})
@@ -69,7 +80,7 @@ export function FormularioSolicitud({ modo, valoresIniciales, enviando, error, o
     if (errorGuardado?.tipo === 'validacion' && errorGuardado.errores.length > 0) {
       const delServidor = erroresDelServidor(errorGuardado.errores)
       setErrores(delServidor)
-      enfocarPrimerError(delServidor)
+      enfocarPrimerError(delServidor, prefijoIds)
     }
   }
 
@@ -87,6 +98,7 @@ export function FormularioSolicitud({ modo, valoresIniciales, enviando, error, o
       )}
 
       <Campo
+        prefijo={prefijoIds}
         nombre="nombreSolicitante"
         etiqueta="Nombre y apellido"
         value={valores.nombreSolicitante}
@@ -97,6 +109,7 @@ export function FormularioSolicitud({ modo, valoresIniciales, enviando, error, o
       />
 
       <Campo
+        prefijo={prefijoIds}
         nombre="dni"
         etiqueta="DNI"
         value={valores.dni}
@@ -110,6 +123,7 @@ export function FormularioSolicitud({ modo, valoresIniciales, enviando, error, o
 
       <div className="grid gap-5 sm:grid-cols-3">
         <Campo
+          prefijo={prefijoIds}
           nombre="monto"
           etiqueta="Monto"
           value={valores.monto}
@@ -120,6 +134,7 @@ export function FormularioSolicitud({ modo, valoresIniciales, enviando, error, o
           autoComplete="off"
         />
         <Campo
+          prefijo={prefijoIds}
           nombre="plazoMeses"
           etiqueta="Plazo (meses)"
           value={valores.plazoMeses}
@@ -130,6 +145,7 @@ export function FormularioSolicitud({ modo, valoresIniciales, enviando, error, o
           autoComplete="off"
         />
         <Campo
+          prefijo={prefijoIds}
           nombre="tasaAnual"
           etiqueta="Tasa nominal anual (%)"
           value={valores.tasaAnual}
@@ -143,15 +159,15 @@ export function FormularioSolicitud({ modo, valoresIniciales, enviando, error, o
 
       {modo === 'editar' && (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="campo-estado" className="text-sm font-medium">
+          <label htmlFor={`${prefijoIds}campo-estado`} className="text-sm font-medium">
             Estado
           </label>
           <select
-            id="campo-estado"
+            id={`${prefijoIds}campo-estado`}
             name="estado"
             value={valores.estado}
             onChange={cambiar('estado')}
-            aria-describedby="ayuda-estado"
+            aria-describedby={`${prefijoIds}ayuda-estado`}
             className="rounded-lg border border-borde bg-fondo px-3 py-2 focus:border-acento focus:outline-none focus:ring-2 focus:ring-acento/30"
           >
             {ESTADOS.map((estado) => (
@@ -160,7 +176,7 @@ export function FormularioSolicitud({ modo, valoresIniciales, enviando, error, o
               </option>
             ))}
           </select>
-          <p id="ayuda-estado" className="text-xs text-texto-suave">
+          <p id={`${prefijoIds}ayuda-estado`} className="text-xs text-texto-suave">
             Al aprobarla o rechazarla ya no se va a poder editar.
           </p>
         </div>

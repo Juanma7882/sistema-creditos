@@ -18,11 +18,12 @@ export const CUADROS_JUGADOR = {
 
 export const TAMANO_TILE = 16
 
-// Base del salón: paredes y piso. "p" es la puerta: se dibuja como piso pero no se puede salir.
-const BASE = [
+// Base del salón: paredes y piso. "p" es la puerta de la calle: se dibuja como piso pero no se puede
+// salir. "D" y "d" son la puerta de la gerencia: pared que se puede pisar (el gráfico va encima).
+const BASE_SALON = [
   'A----------------------B',
-  '|FFFFFFFFFFFFFFFFFFFFFF|',
-  '|ffffffffffffffffffffff|',
+  '|FFFFDDFFFFFFFFFFFFFFFF|',
+  '|ffffddffffffffffffffff|',
   '|......................|',
   '|......................|',
   '|......................|',
@@ -37,6 +38,26 @@ const BASE = [
   'a----------pp----------b',
 ]
 
+// Base de la oficina (casi del tamaño de la vista). "P" es su puerta al salón: piso que se puede pisar.
+const BASE_OFICINA = [
+  'A--------------------B',
+  '|FFFFFFFFFFFFFFFFFFFF|',
+  '|ffffffffffffffffffff|',
+  '|....................|',
+  '|....................|',
+  '|....................|',
+  '|....................|',
+  '|....................|',
+  '|....................|',
+  '|....................|',
+  '|....................|',
+  '|....................|',
+  'a---------PP---------b',
+]
+
+// Lo que se puede pisar en la base (todo lo demás es pared).
+const PISABLE = new Set(['.', 'D', 'd', 'P'])
+
 const LEYENDA: Record<string, number> = {
   A: TILE.paredEsqAI,
   B: TILE.paredEsqAD,
@@ -48,6 +69,9 @@ const LEYENDA: Record<string, number> = {
   f: TILE.paredFrenteB,
   '.': TILE.piso,
   p: TILE.piso,
+  P: TILE.piso,
+  D: TILE.paredFrenteA,
+  d: TILE.paredFrenteB,
 }
 
 export interface Objeto {
@@ -87,16 +111,37 @@ export interface Persona {
   zona: Rect // desde dónde se le puede hablar (la empleada, del otro lado del mostrador)
 }
 
+export type IdHabitacion = 'salon' | 'oficina'
+export type IdUsable = 'mesa' | 'escritorio'
+
+// Un mueble que se usa con E: la mesa del formulario o el escritorio de gestión.
+export interface Usable {
+  id: IdUsable
+  zona: Rect // el mueble; se usa desde cualquier lado que quede libre
+}
+
+// Al pisar la zona, el personaje pasa a otra habitación. El destino queda fuera de la zona de
+// la puerta de llegada, así aparecer no lo devuelve.
+export interface Puerta {
+  zona: Rect
+  destino: { habitacion: IdHabitacion; x: number; y: number; mira: Direccion }
+}
+
 export interface Mapa {
+  id: IdHabitacion
+  nombre: string // para el anuncio al entrar
   ancho: number
   alto: number
   base: number[][] // tile del atlas en cada celda
   solidos: boolean[][]
   objetos: Objeto[]
   inicio: { x: number; y: number }
-  mesa: Rect // donde está el formulario
+  usables: Usable[]
+  puertas: Puerta[]
   personas: Persona[]
 }
+
+export type Sala = Record<IdHabitacion, Mapa>
 
 const MOSTRADOR: Rect = { x: 7, y: 4, ancho: 10, alto: 1 }
 
@@ -176,9 +221,11 @@ function alto(arriba: number, abajo: number, x: number, y: number): Objeto[] {
   ]
 }
 
-const OBJETOS: Objeto[] = [
-  // Pared del fondo: cuadros, reloj y cartel.
-  { tile: TILE.cuadroPaisaje, x: 4, y: 1 },
+const OBJETOS_SALON: Objeto[] = [
+  // Pared del fondo: puerta de la gerencia, cuadros, reloj y cartel.
+  ...fila([TILE.puertaArribaI, TILE.puertaArribaD], 5, 1, { enElPiso: true }),
+  ...fila([TILE.puertaAbajoI, TILE.puertaAbajoD], 5, 2, { enElPiso: true }),
+  { tile: TILE.cuadroPaisaje, x: 3, y: 1 },
   { tile: TILE.reloj, x: 8, y: 1 },
   { tile: TILE.cartelI, x: 11, y: 1 },
   { tile: TILE.cartelD, x: 12, y: 1 },
@@ -221,27 +268,92 @@ const OBJETOS: Objeto[] = [
   ...fila([TILE.bancoI, TILE.bancoC, TILE.bancoD], 18, 10, { solido: true }),
 ]
 
-export function crearMapa(): Mapa {
-  const alto = BASE.length
-  const ancho = BASE[0].length
-  const base = BASE.map((texto) => [...texto].map((c) => LEYENDA[c]))
-  const solidos = BASE.map((texto) => [...texto].map((c) => c !== '.'))
-  for (const objeto of OBJETOS) {
+const OBJETOS_OFICINA: Objeto[] = [
+  // Pared del fondo: ventana sobre el escritorio, cuadros y reloj.
+  ...fila([TILE.ventanaI, TILE.ventanaD], 10, 1),
+  { tile: TILE.cuadroPaisaje, x: 7, y: 1 },
+  { tile: TILE.cuadroEdificio, x: 14, y: 1 },
+  { tile: TILE.reloj, x: 5, y: 1 },
+  // Escritorio con el sillón detrás y dos sillas para las visitas a los costados del frente.
+  { tile: TILE.sillon, x: 10, y: 4, solido: true },
+  ...fila([TILE.escritorioI, TILE.escritorioC, TILE.escritorioD], 9, 5, { solido: true }),
+  { tile: TILE.silla, x: 8, y: 6, solido: true },
+  { tile: TILE.silla, x: 12, y: 6, solido: true },
+  // Alfombra desde la puerta hasta el escritorio.
+  ...fila([TILE.alfombraArribaI, TILE.alfombraArribaD], 10, 7, { enElPiso: true }),
+  ...[8, 9, 10].flatMap((y) => fila([TILE.alfombraI, TILE.alfombraD], 10, y, { enElPiso: true })),
+  ...fila([TILE.alfombraAbajoI, TILE.alfombraAbajoD], 10, 11, { enElPiso: true }),
+  // A la izquierda, archiveros y un banco de espera; a la derecha, bibliotecas y el dispenser.
+  ...alto(TILE.archiveroArriba, TILE.archiveroAbajo, 1, 3),
+  ...alto(TILE.archiveroArriba, TILE.archiveroAbajo, 2, 3),
+  ...alto(TILE.archiveroArriba, TILE.archiveroAbajo, 3, 3),
+  ...fila([TILE.bancoI, TILE.bancoC, TILE.bancoD], 2, 8, { solido: true }),
+  ...alto(TILE.aguaArriba, TILE.aguaAbajo, 16, 3),
+  ...alto(TILE.bibliotecaArriba, TILE.bibliotecaAbajo, 18, 3),
+  ...alto(TILE.bibliotecaArriba, TILE.bibliotecaAbajo, 19, 3),
+  ...alto(TILE.bibliotecaArriba, TILE.bibliotecaAbajo, 20, 3),
+  // Plantas: junto a la ventana y en las esquinas de abajo.
+  ...alto(TILE.plantaArriba, TILE.plantaAbajo, 7, 3),
+  ...alto(TILE.plantaArriba, TILE.plantaAbajo, 14, 3),
+  ...alto(TILE.plantaArriba, TILE.plantaAbajo, 1, 11),
+  ...alto(TILE.plantaArriba, TILE.plantaAbajo, 20, 11),
+]
+
+interface Definicion {
+  id: IdHabitacion
+  nombre: string
+  base: string[]
+  objetos: Objeto[]
+  personas: Persona[]
+  inicio: { x: number; y: number }
+  usables: Usable[]
+  puertas: Puerta[]
+}
+
+function armar(def: Definicion): Mapa {
+  const alto = def.base.length
+  const ancho = def.base[0].length
+  const base = def.base.map((texto) => [...texto].map((c) => LEYENDA[c]))
+  const solidos = def.base.map((texto) => [...texto].map((c) => !PISABLE.has(c)))
+  for (const objeto of def.objetos) {
     if (objeto.solido) solidos[objeto.y][objeto.x] = true
   }
-  for (const persona of PERSONAS) {
+  for (const persona of def.personas) {
     if (persona.id !== 'empleada') solidos[persona.y][persona.x] = true
   }
-  return {
-    ancho,
-    alto,
-    base,
-    solidos,
-    objetos: OBJETOS,
-    inicio: { x: 12, y: 12.5 }, // sobre la alfombra de la entrada
-    mesa: { x: 3, y: 8, ancho: 2, alto: 1 },
+  const { base: _texto, ...resto } = def
+  return { ...resto, ancho, alto, base, solidos }
+}
+
+export const NOMBRE_HABITACION: Record<IdHabitacion, string> = {
+  salon: 'Salón del banco',
+  oficina: 'Oficina de gerencia',
+}
+
+/** Las dos habitaciones: el salón y, atrás, la oficina, unidas por la puerta "Gerencia". */
+export function crearSala(): Sala {
+  const salon = armar({
+    id: 'salon',
+    nombre: NOMBRE_HABITACION.salon,
+    base: BASE_SALON,
+    objetos: OBJETOS_SALON,
     personas: PERSONAS,
-  }
+    inicio: { x: 12, y: 12.5 }, // sobre la alfombra de la entrada
+    usables: [{ id: 'mesa', zona: { x: 3, y: 8, ancho: 2, alto: 1 } }],
+    // Hay que meterse en el marco (la mitad de arriba de la puerta) para pasar.
+    puertas: [{ zona: { x: 5, y: 1, ancho: 2, alto: 1 }, destino: { habitacion: 'oficina', x: 11, y: 11.6, mira: 'arriba' } }],
+  })
+  const oficina = armar({
+    id: 'oficina',
+    nombre: NOMBRE_HABITACION.oficina,
+    base: BASE_OFICINA,
+    objetos: OBJETOS_OFICINA,
+    personas: [],
+    inicio: { x: 11, y: 11.6 },
+    usables: [{ id: 'escritorio', zona: { x: 9, y: 5, ancho: 3, alto: 1 } }],
+    puertas: [{ zona: { x: 10, y: 12.5, ancho: 2, alto: 0.5 }, destino: { habitacion: 'salon', x: 6, y: 3.6, mira: 'abajo' } }],
+  })
+  return { salon, oficina }
 }
 
 // Fuera del mapa cuenta como sólido: nunca se puede salir.

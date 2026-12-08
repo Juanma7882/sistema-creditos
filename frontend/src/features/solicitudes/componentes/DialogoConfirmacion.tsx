@@ -7,6 +7,8 @@ interface Props {
   textoConfirmar: string
   onConfirmar: () => void
   onCancelar: () => void
+  // Rojo para lo que no se puede deshacer y es destructivo (borrar); el color de acento para el resto.
+  peligroso?: boolean
 }
 
 /**
@@ -14,7 +16,15 @@ interface Props {
  * el cierre con Escape y el fondo inerte. No hace falta ninguna librería de modales.
  * React decide si está abierto (prop "abierto"); el efecto sincroniza eso con el elemento del DOM.
  */
-export function DialogoConfirmacion({ abierto, titulo, mensaje, textoConfirmar, onConfirmar, onCancelar }: Props) {
+export function DialogoConfirmacion({
+  abierto,
+  titulo,
+  mensaje,
+  textoConfirmar,
+  onConfirmar,
+  onCancelar,
+  peligroso = true,
+}: Props) {
   const ref = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -54,7 +64,9 @@ export function DialogoConfirmacion({ abierto, titulo, mensaje, textoConfirmar, 
         <button
           type="button"
           onClick={onConfirmar}
-          className="rounded-lg bg-peligro/90 px-4 py-2 text-sm font-medium text-fondo hover:bg-peligro"
+          className={`rounded-lg px-4 py-2 text-sm font-medium ${
+            peligroso ? 'bg-peligro/90 text-fondo hover:bg-peligro' : 'bg-acento text-white hover:bg-acento-fuerte'
+          }`}
         >
           {textoConfirmar}
         </button>

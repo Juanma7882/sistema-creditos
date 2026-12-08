@@ -4,7 +4,7 @@ import { useAppDispatch, useAppSelector } from '../../../app/hooks'
 import { BannerError } from '../../../shared/BannerError'
 import { api, esErrorApi, type ErrorApi } from '../api'
 import { FormularioSolicitud } from '../componentes/FormularioSolicitud'
-import type { ValoresFormulario } from '../esquema'
+import { aValores } from '../conversion'
 import { actualizarSolicitud, reiniciarGuardado } from '../solicitudesSlice'
 import type { DatosActualizacion, Solicitud } from '../tipos'
 
@@ -12,18 +12,6 @@ type Carga =
   | { estado: 'cargando' }
   | { estado: 'error'; error: ErrorApi }
   | { estado: 'listo'; solicitud: Solicitud }
-
-// El formulario trabaja con texto; los números de la API se pasan a string.
-function aValores(s: Solicitud): ValoresFormulario {
-  return {
-    nombreSolicitante: s.nombreSolicitante,
-    dni: s.dni,
-    monto: String(s.monto),
-    plazoMeses: String(s.plazoMeses),
-    tasaAnual: String(s.tasaAnual),
-    estado: s.estado,
-  }
-}
 
 function Encabezado() {
   return (

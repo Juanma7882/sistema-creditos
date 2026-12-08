@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { miradaDe, miradaHacia, objetoCercano } from './interaccion'
-import { crearMapa } from './mapa'
+import { miradaDe, miradaHacia, objetoCercano, puertaPisada } from './interaccion'
+import { crearSala } from './mapa'
 import { crearJugador } from './movimiento'
 
-const mapa = crearMapa()
+const sala = crearSala()
+const mapa = sala.salon
 
 describe('objetoCercano', () => {
   it('junto a la mesa, por arriba, da "mesa"', () => {
@@ -31,6 +32,38 @@ describe('objetoCercano', () => {
   it('lejos de todo da null', () => {
     expect(objetoCercano(crearJugador(mapa.inicio.x, mapa.inicio.y), mapa)).toBeNull()
     expect(objetoCercano(crearJugador(4, 6.5), mapa)).toBeNull()
+  })
+})
+
+describe('en la oficina', () => {
+  it('frente al escritorio da "escritorio"', () => {
+    expect(objetoCercano(crearJugador(10.5, 6.4), sala.oficina)).toBe('escritorio')
+  })
+
+  it('en la puerta, lejos del escritorio, da null', () => {
+    expect(objetoCercano(crearJugador(11, 11.6), sala.oficina)).toBeNull()
+  })
+})
+
+describe('puertaPisada', () => {
+  it('metido en el marco de la puerta del salón, da la puerta a la oficina', () => {
+    expect(puertaPisada(crearJugador(6, 1.4), mapa)?.destino.habitacion).toBe('oficina')
+  })
+
+  it('delante de la puerta, sin meterse, no pasa nada', () => {
+    expect(puertaPisada(crearJugador(6, 3.6), mapa)).toBeNull()
+  })
+
+  it('en la puerta de la oficina, da la puerta al salón', () => {
+    expect(puertaPisada(crearJugador(11, 12.8), sala.oficina)?.destino.habitacion).toBe('salon')
+  })
+
+  it('al aparecer en un destino no se pisa ninguna puerta', () => {
+    for (const habitacion of Object.values(sala)) {
+      for (const { destino } of habitacion.puertas) {
+        expect(puertaPisada(crearJugador(destino.x, destino.y), sala[destino.habitacion])).toBeNull()
+      }
+    }
   })
 })
 

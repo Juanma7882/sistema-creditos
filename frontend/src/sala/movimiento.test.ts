@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { crearMapa } from './mapa'
+import { crearSala } from './mapa'
 import { crearJugador, mover, SIN_TECLAS, VELOCIDAD, type Jugador, type Teclas } from './movimiento'
 
-const mapa = crearMapa()
+const sala = crearSala()
+const mapa = sala.salon
 
 // Simula `segundos` de juego en cuadros de 1/60.
 function caminar(jugador: Jugador, teclas: Partial<Teclas>, segundos: number): Jugador {

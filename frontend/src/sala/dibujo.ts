@@ -1,5 +1,5 @@
 import { miradaDe, type Interactuable } from './interaccion'
-import { CUADROS_JUGADOR, TAMANO_TILE as T, TILES_POR_FILA_ATLAS, type Mapa, type Objeto, type Persona } from './mapa'
+import { CUADROS_JUGADOR, TAMANO_TILE as T, TILES_POR_FILA_ATLAS, type Mapa, type Objeto, type Persona, type Rect } from './mapa'
 import type { Direccion, Jugador } from './movimiento'
 
 // Lo que se ve de la sala a la vez, en tiles. La resolución lógica es 384 × 216 px (16:9): entra casi todo el salón.
@@ -17,10 +17,17 @@ function limitar(valor: number, minimo: number, maximo: number) {
   return Math.min(Math.max(valor, minimo), maximo)
 }
 
-/** La cámara sigue al personaje sin mostrar nada fuera del salón. Redondeada al píxel para que no tiemble. */
+// En un eje: si la habitación entra entera, queda centrada (con negro a los costados);
+// si no, la cámara sigue al personaje sin mostrar nada de afuera.
+function ejeCamara(centro: number, tamanoMapa: number, tamanoVista: number): number {
+  if (tamanoMapa <= tamanoVista) return (tamanoMapa - tamanoVista) / 2
+  return limitar(centro - tamanoVista / 2, 0, tamanoMapa - tamanoVista)
+}
+
+/** Dónde está la cámara, en tiles. Redondeada al píxel para que no tiemble. */
 export function calcularCamara(jugador: Jugador, mapa: Mapa): Camara {
-  const x = limitar(jugador.x - VISTA_ANCHO / 2, 0, Math.max(0, mapa.ancho - VISTA_ANCHO))
-  const y = limitar(jugador.y - 0.5 - VISTA_ALTO / 2, 0, Math.max(0, mapa.alto - VISTA_ALTO))
+  const x = ejeCamara(jugador.x, mapa.ancho, VISTA_ANCHO)
+  const y = ejeCamara(jugador.y - 0.5, mapa.alto, VISTA_ALTO)
   return { x: Math.round(x * T) / T, y: Math.round(y * T) / T }
 }
 
@@ -77,10 +84,10 @@ function dibujarJugador(ctx: CanvasRenderingContext2D, atlas: CanvasImageSource,
   tileMirando(ctx, atlas, indice, x, y, jugador.direccion)
 }
 
-// "!" que flota sobre la mesa para indicar dónde ir.
-function dibujarIndicador(ctx: CanvasRenderingContext2D, mapa: Mapa, tiempo: number) {
-  const x = Math.round((mapa.mesa.x + mapa.mesa.ancho / 2) * T)
-  const y = Math.round(mapa.mesa.y * T - 14 + Math.sin(tiempo * 4) * 2)
+// "!" que flota sobre un mueble (la mesa, el escritorio) para indicar dónde ir.
+function dibujarIndicador(ctx: CanvasRenderingContext2D, zona: Rect, tiempo: number) {
+  const x = Math.round((zona.x + zona.ancho / 2) * T)
+  const y = Math.round(zona.y * T - 14 + Math.sin(tiempo * 4) * 2)
   ctx.fillStyle = '#facc15'
   ctx.strokeStyle = '#3b2f1e'
   ctx.lineWidth = 1
@@ -91,11 +98,11 @@ function dibujarIndicador(ctx: CanvasRenderingContext2D, mapa: Mapa, tiempo: num
   ctx.fillRect(x - 1, y, 2, 2)
 }
 
-// Marco que titila alrededor de la mesa cuando el personaje la puede usar.
-function dibujarResaltado(ctx: CanvasRenderingContext2D, mapa: Mapa, tiempo: number) {
+// Marco que titila alrededor del mueble cuando el personaje lo puede usar.
+function dibujarResaltado(ctx: CanvasRenderingContext2D, zona: Rect, tiempo: number) {
   ctx.strokeStyle = `rgba(255, 255, 255, ${0.55 + Math.sin(tiempo * 6) * 0.35})`
   ctx.lineWidth = 1
-  ctx.strokeRect(mapa.mesa.x * T - 1.5, mapa.mesa.y * T - 1.5, mapa.mesa.ancho * T + 3, mapa.mesa.alto * T + 3)
+  ctx.strokeRect(zona.x * T - 1.5, zona.y * T - 1.5, zona.ancho * T + 3, zona.alto * T + 3)
 }
 
 export interface Cuadro {
@@ -139,8 +146,10 @@ export function dibujar(ctx: CanvasRenderingContext2D, atlas: CanvasImageSource,
   capas.sort((a, b) => a.orden - b.orden)
   for (const capa of capas) capa.dibujar()
 
-  if (cercano === 'mesa') dibujarResaltado(ctx, mapa, tiempo)
-  else dibujarIndicador(ctx, mapa, tiempo)
+  for (const usable of mapa.usables) {
+    if (cercano === usable.id) dibujarResaltado(ctx, usable.zona, tiempo)
+    else dibujarIndicador(ctx, usable.zona, tiempo)
+  }
 
   ctx.restore()
 }

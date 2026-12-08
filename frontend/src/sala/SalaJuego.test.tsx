@@ -1,16 +1,30 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { store } from '../app/store'
+import { crearStore } from '../app/store'
 import SalaJuego from './SalaJuego'
 
 const JUNTO_A_LA_MESA = { x: 4, y: 7.9 }
+const FRENTE_AL_ESCRITORIO = { x: 10.5, y: 6.4, habitacion: 'oficina' as const }
 
-function renderizar(inicio?: { x: number; y: number }) {
+const CREADA = {
+  id: 9,
+  nombreSolicitante: 'Walter White',
+  dni: '30111222',
+  monto: 100000,
+  plazoMeses: 12,
+  tasaAnual: 45,
+  estado: 'PENDIENTE',
+  cuota: 10000,
+  totalAPagar: 120000,
+  fechaCreacion: '2026-12-07T10:00:00',
+}
+
+function renderizar(inicio?: { x: number; y: number; habitacion?: 'salon' | 'oficina' }) {
   return render(
-    <Provider store={store}>
+    <Provider store={crearStore()}>
       <MemoryRouter initialEntries={['/app/nueva']}>
         <SalaJuego inicio={inicio} />
       </MemoryRouter>
@@ -29,10 +43,16 @@ describe('SalaJuego', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
       contextoFalso as unknown as CanvasRenderingContext2D,
     )
-    // La vista previa de cuota llama a la API de simulación.
+    // La vista previa de cuota llama a la API de simulación; el alta, al POST; el expediente, a la lista.
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response(JSON.stringify({ cuota: 8884.88, totalAPagar: 106618.56 }), { status: 200 })),
+      vi.fn(async (url: string, opciones: RequestInit = {}) => {
+        if (url.includes('/simulacion')) {
+          return new Response(JSON.stringify({ cuota: 8884.88, totalAPagar: 106618.56 }), { status: 200 })
+        }
+        if (opciones.method === 'POST') return new Response(JSON.stringify(CREADA), { status: 201 })
+        return new Response(JSON.stringify([CREADA]), { status: 200 })
+      }),
     )
   })
 
@@ -102,5 +122,61 @@ describe('SalaJuego', () => {
 
     expect(screen.getByLabelText('DNI')).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByLabelText('DNI')).toHaveFocus()
+  })
+
+  it('al crear desde la hoja se queda en la sala con el aviso y la hoja vuelve en blanco', async () => {
+    renderizar(JUNTO_A_LA_MESA)
+    await userEvent.click(screen.getByRole('button', { name: 'Usar la mesa' }))
+    await userEvent.type(screen.getByLabelText('Nombre y apellido'), 'Walter White')
+    await userEvent.type(screen.getByLabelText('DNI'), '30111222')
+    await userEvent.type(screen.getByLabelText(/Monto/), '100000')
+    await userEvent.type(screen.getByLabelText(/Plazo/), '12')
+    await userEvent.type(screen.getByLabelText(/Tasa/), '45')
+    await userEvent.click(screen.getByRole('button', { name: 'Crear solicitud' }))
+
+    expect(await screen.findByText('Solicitud creada. La podés ver en la oficina.')).toBeInTheDocument()
+    expect(hoja().open).toBe(false)
+    expect(screen.getByRole('application')).toHaveFocus()
+    expect(screen.getByRole('heading', { name: 'Nueva solicitud' })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Usar la mesa' }))
+    expect(screen.getByLabelText('Nombre y apellido')).toHaveValue('')
+  })
+
+  it('frente al escritorio, "Usar el escritorio" abre el expediente y al cerrarlo vuelve el foco', async () => {
+    renderizar(FRENTE_AL_ESCRITORIO)
+    expect(screen.getByText(/gestionar solicitudes/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Usar el escritorio' }))
+    const expediente = screen.getByRole('dialog', { name: 'Solicitudes' })
+    expect(expediente).toHaveAttribute('open')
+    expect(await screen.findByRole('article', { name: 'Walter White' })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+    expect(expediente).not.toHaveAttribute('open')
+    expect(screen.getByRole('application')).toHaveFocus()
+  })
+
+  it('con la E frente al escritorio también abre el expediente', () => {
+    renderizar(FRENTE_AL_ESCRITORIO)
+    fireEvent.keyDown(screen.getByRole('application'), { key: 'e' })
+    expect(screen.getByRole('dialog', { name: 'Solicitudes' })).toHaveAttribute('open')
+  })
+
+  it('al pisar la puerta "Gerencia" pasa a la oficina y lo anuncia', async () => {
+    renderizar({ x: 6, y: 1.4 })
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Oficina de gerencia'))
+  })
+
+  it('editar desde el expediente no repite ids con la hoja de la mesa', async () => {
+    renderizar(FRENTE_AL_ESCRITORIO)
+    await userEvent.click(screen.getByRole('button', { name: 'Usar el escritorio' }))
+    const expediente = screen.getByRole('dialog', { name: 'Solicitudes' })
+    await userEvent.click(await within(expediente).findByRole('button', { name: 'Editar la solicitud de Walter White' }))
+
+    const ids = [...document.querySelectorAll('[id]')].map((elemento) => elemento.id)
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([])
+    // La etiqueta del expediente apunta a su propio campo, no al de la hoja.
+    expect(expediente).toContainElement(within(expediente).getByLabelText('DNI'))
+    expect(within(expediente).getByLabelText('DNI')).toHaveValue('30111222')
   })
 })

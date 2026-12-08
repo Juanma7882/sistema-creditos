@@ -22,6 +22,8 @@ Para ir directo a la app: **http://localhost:8090/app** (o el botón "Saltar int
 
 **Nueva solicitud es una sala de banco jugable:** caminás con las flechas o WASD hasta
 la mesa con el signo **!** y apretás **E** (o "Usar la mesa") para completar la hoja.
+Por la puerta **"Gerencia"** pasás a la oficina: en el escritorio se ven, filtran,
+aprueban, rechazan, editan y borran las solicitudes.
 El botón "Usar formulario clásico" lleva al formulario de siempre.
 
 Levanta tres contenedores: PostgreSQL, el backend (Spring Boot) y el frontend
@@ -34,7 +36,7 @@ borra los datos).
 
 ```bash
 cd backend && ./mvnw verify     # 19 tests: cálculo de cuota + integración con MockMvc y H2
-cd frontend && npm ci && npm test   # 66 tests: formato, reducers, formulario, recorrido 3D, sala y detección
+cd frontend && npm ci && npm test   # 101 tests: formato, reducers, formulario, recorrido 3D, sala, oficina y detección
 ```
 
 En Windows sin Git Bash: `mvnw.cmd verify`. No hace falta tener Maven instalado.
@@ -81,7 +83,7 @@ features/solicitudes/ api, slice, esquema Zod, hook de simulación, componentes 
 shared/               formato es-AR, banner de error, layout, límite de error
 inicio/               elige entre el recorrido 3D y la versión simple; loader con el nombre
 scene/                escena 3D: recorrido, cámara, cuarto/ (objetos) y final/ (árbol adentro de la pantalla)
-sala/                 sala jugable de nueva solicitud: mapa, movimiento, interacción, dibujo y la hoja
+sala/                 sala jugable: salón y oficina, movimiento, puertas, dibujo, la hoja y el expediente
 ```
 
 ## API
@@ -247,7 +249,21 @@ Valores verificados en los tests:
 - **Formulario clásico automático** con "reducir movimiento", en celulares, sin canvas y
   dentro de un iframe (el monitor del recorrido 3D muestra `/app`, y una sala jugable ahí
   adentro no tendría sentido). `?modo=clasico` y `?modo=sala` fuerzan uno u otro.
-- **Lazy loading:** la sala es un archivo aparte (~7 KB comprimido, con los gráficos adentro).
+- **Dos habitaciones:** el salón y la oficina son dos mapas; `puertaPisada()` detecta la
+  puerta y el personaje aparece un tile hacia adentro de la puerta de llegada (fuera de su
+  zona, así no rebota). Al cambiar hay un fundido de 250 ms (ninguno con "reducir
+  movimiento") y se anuncia la habitación. Una habitación más chica que la vista queda
+  centrada.
+- **La oficina y el expediente:** el escritorio abre un `<dialog>` de papel con los
+  cuadernos como pestañas (Pendientes, Aprobadas, Rechazadas, Todas) y las solicitudes
+  como fichas. Aprobar y rechazar piden confirmación y dejan un sello; como el backend
+  ya cambia el estado con el `PUT`, se manda la solicitud completa con el estado nuevo.
+  Editar usa el mismo formulario y borrar, la misma confirmación que la lista. Si el
+  backend responde 409 (otra persona ya la decidió), se muestra el mensaje y se vuelve a
+  pedir la lista.
+- **Crear sin salir:** desde la hoja de la mesa, al crear la sala se queda abierta con el
+  aviso "Solicitud creada. La podés ver en la oficina." y la hoja vuelve en blanco.
+- **Lazy loading:** la sala es un archivo aparte (~9 KB comprimido, con los gráficos adentro).
 - **Gente en el banco:** la empleada, un guardia en la puerta, un ejecutivo de traje,
   una clienta esperando y un señor en la cola. No se pueden atravesar y se puede hablar
   con todos (E); si hay varios al alcance, gana el más cercano.
@@ -256,7 +272,9 @@ Valores verificados en los tests:
   [Kenney](https://www.kenney.nl), licencia
   [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Los muebles son dibujo propio
   (`frontend/scripts/dibujar-muebles.py`): mostrador con vidrio, mesa de formularios,
-  bancos, cajeros, dispenser, plantas, reloj, cartel, cuadros y alfombra. Los personajes son dibujo
+  bancos, cajeros, dispenser, plantas, reloj, cartel, cuadros y alfombra, y en la oficina
+  la puerta "Gerencia", el escritorio con papeles, cuadernos, sello y lámpara, el sillón,
+  archiveros, bibliotecas y la ventana. Los personajes son dibujo
   propio, generados con `frontend/scripts/dibujar-personajes.py`: cada uno se arma con
   piezas en texto (cabeza, torso, piernas) y su paleta de colores. El jugador camina en
   4 direcciones (el costado izquierdo es el derecho espejado), y el resto se da vuelta

@@ -4,7 +4,7 @@ import { useAppDispatch, useAppSelector } from '../../app/hooks'
 import type { ErrorApi } from './api'
 import type { ValoresFormulario } from './esquema'
 import { crearSolicitud, reiniciarGuardado } from './solicitudesSlice'
-import type { DatosActualizacion } from './tipos'
+import type { DatosActualizacion, Solicitud } from './tipos'
 
 export const FORMULARIO_VACIO: ValoresFormulario = {
   nombreSolicitante: '',
@@ -15,12 +15,17 @@ export const FORMULARIO_VACIO: ValoresFormulario = {
   estado: 'PENDIENTE',
 }
 
+interface Opciones {
+  // Qué hacer al crear. Si no se pasa, se vuelve a la lista con el aviso (formulario clásico);
+  // la sala pasa la suya para quedarse en el juego.
+  alCrear?: (solicitud: Solicitud) => void
+}
+
 /**
  * El alta de una solicitud, compartida por el formulario clásico y la hoja de la sala.
- * Al crear, vuelve a la lista con el aviso; si falla, devuelve el error para que el formulario
- * pinte los 400 debajo de cada campo.
+ * Si falla, devuelve el error para que el formulario pinte los 400 debajo de cada campo.
  */
-export function useCrearSolicitud() {
+export function useCrearSolicitud({ alCrear }: Opciones = {}) {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const guardado = useAppSelector((state) => state.solicitudes.guardado)
@@ -38,7 +43,8 @@ export function useCrearSolicitud() {
     // El alta no manda estado: toda solicitud nueva nace PENDIENTE en el backend.
     const resultado = await dispatch(crearSolicitud(datos))
     if (crearSolicitud.fulfilled.match(resultado)) {
-      navigate('/app', { state: { aviso: 'Solicitud creada.' } })
+      if (alCrear) alCrear(resultado.payload)
+      else navigate('/app', { state: { aviso: 'Solicitud creada.' } })
       return null
     }
     // El error también quedó en Redux (guardado.error).

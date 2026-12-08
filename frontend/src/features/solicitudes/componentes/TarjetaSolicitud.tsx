@@ -1,21 +1,13 @@
 import { Link } from 'react-router'
-import { formatearFecha, formatearMoneda, formatearTasa } from '../../../shared/formato'
+import { formatearFecha } from '../../../shared/formato'
 import type { Solicitud } from '../tipos'
+import { DatosSolicitud } from './DatosSolicitud'
 import { InsigniaEstado } from './InsigniaEstado'
 
 interface Props {
   solicitud: Solicitud
   borrando: boolean
   onBorrar: (solicitud: Solicitud) => void
-}
-
-function Dato({ etiqueta, valor }: { etiqueta: string; valor: string }) {
-  return (
-    <div>
-      <dt className="text-xs text-texto-suave">{etiqueta}</dt>
-      <dd className="font-medium tabular-nums">{valor}</dd>
-    </div>
-  )
 }
 
 export function TarjetaSolicitud({ solicitud, borrando, onBorrar }: Props) {
@@ -35,12 +27,7 @@ export function TarjetaSolicitud({ solicitud, borrando, onBorrar }: Props) {
         DNI {s.dni} · {formatearFecha(s.fechaCreacion)}
       </p>
 
-      <dl className="mb-5 grid grid-cols-2 gap-3 text-sm">
-        <Dato etiqueta="Monto" valor={formatearMoneda(s.monto)} />
-        <Dato etiqueta="Plazo y tasa" valor={`${s.plazoMeses} meses · ${formatearTasa(s.tasaAnual)}`} />
-        <Dato etiqueta="Cuota mensual" valor={formatearMoneda(s.cuota)} />
-        <Dato etiqueta="Total a pagar" valor={formatearMoneda(s.totalAPagar)} />
-      </dl>
+      <DatosSolicitud solicitud={s} className="mb-5" />
 
       <div className="mt-auto flex items-center gap-2">
         {s.estado === 'PENDIENTE' ? (
