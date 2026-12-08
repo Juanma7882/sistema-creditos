@@ -19,3 +19,6 @@ Thumbs.db
 
 # Herramientas locales
 .playwright-mcp/
+
+# Python (scripts de gráficos)
+__pycache__/
