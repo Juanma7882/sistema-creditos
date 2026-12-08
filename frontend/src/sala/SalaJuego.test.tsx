@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router'
@@ -25,7 +25,7 @@ const CREADA = {
 function renderizar(inicio?: { x: number; y: number; habitacion?: 'salon' | 'oficina' }) {
   return render(
     <Provider store={crearStore()}>
-      <MemoryRouter initialEntries={['/app/nueva']}>
+      <MemoryRouter initialEntries={['/app']}>
         <SalaJuego inicio={inicio} />
       </MemoryRouter>
     </Provider>,
@@ -66,7 +66,17 @@ describe('SalaJuego', () => {
     const sala = screen.getByRole('application', { name: 'Sala del banco' })
     expect(sala).toHaveAccessibleDescription(/flechas o WASD/)
     expect(sala).toHaveFocus()
-    expect(screen.getByRole('button', { name: 'Usar formulario clásico' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Usar formulario clásico' })).not.toBeInTheDocument()
+  })
+
+  it('si pierde el foco avisa que hay que hacer clic, y el clic se lo devuelve', () => {
+    renderizar()
+    const sala = screen.getByRole('application', { name: 'Sala del banco' })
+    expect(screen.queryByRole('button', { name: /hacé clic en el juego/i })).not.toBeInTheDocument()
+    act(() => sala.blur())
+    fireEvent.click(screen.getByRole('button', { name: /hacé clic en el juego/i }))
+    expect(sala).toHaveFocus()
+    expect(screen.queryByRole('button', { name: /hacé clic en el juego/i })).not.toBeInTheDocument()
   })
 
   it('lejos de la mesa no ofrece usarla y la E no abre nada', () => {
@@ -137,7 +147,7 @@ describe('SalaJuego', () => {
     expect(await screen.findByText('Solicitud creada. La podés ver en la oficina.')).toBeInTheDocument()
     expect(hoja().open).toBe(false)
     expect(screen.getByRole('application')).toHaveFocus()
-    expect(screen.getByRole('heading', { name: 'Nueva solicitud' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Sala del banco' })).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Usar la mesa' }))
     expect(screen.getByLabelText('Nombre y apellido')).toHaveValue('')

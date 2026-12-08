@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { elegirModoSolicitud, type EntornoSolicitud } from './deteccion'
 
 const escritorio: EntornoSolicitud = {
@@ -26,8 +26,8 @@ describe('elegirModoSolicitud', () => {
     expect(elegirModoSolicitud({ ...escritorio, pantallaTactilChica: true })).toBe('clasico')
   })
 
-  it('usa el clásico dentro de un iframe (monitor del recorrido 3D)', () => {
-    expect(elegirModoSolicitud({ ...escritorio, enIframe: true })).toBe('clasico')
+  it('muestra la sala también dentro de un iframe (monitor del recorrido 3D)', () => {
+    expect(elegirModoSolicitud({ ...escritorio, enIframe: true })).toBe('sala')
   })
 
   it('?modo=sala fuerza la sala aunque haya motivos para el clásico', () => {
@@ -42,5 +42,20 @@ describe('elegirModoSolicitud', () => {
 
   it('ignora valores desconocidos de ?modo', () => {
     expect(elegirModoSolicitud({ ...escritorio, modoForzado: 'otro' })).toBe('sala')
+  })
+})
+
+describe('leerEntornoSolicitud', () => {
+  it('recuerda en la sesión el modo elegido a mano', async () => {
+    const { leerEntornoSolicitud } = await import('./deteccion')
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    sessionStorage.clear()
+    expect(leerEntornoSolicitud('').modoForzado).toBeNull()
+    expect(leerEntornoSolicitud('?modo=clasico').modoForzado).toBe('clasico')
+    expect(leerEntornoSolicitud('').modoForzado).toBe('clasico')
+    expect(leerEntornoSolicitud('?modo=sala').modoForzado).toBe('sala')
+    expect(leerEntornoSolicitud('').modoForzado).toBe('sala')
+    sessionStorage.clear()
+    vi.unstubAllGlobals()
   })
 })

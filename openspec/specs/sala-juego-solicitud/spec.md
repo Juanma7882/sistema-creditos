@@ -8,15 +8,15 @@ alternativa accesible.
 ## Requirements
 
 ### Requirement: Elección entre sala y formulario clásico
-Al entrar a la pantalla de nueva solicitud, la interfaz SHALL mostrar la sala
-jugable salvo que corresponda el formulario clásico. SHALL mostrar el clásico
+Al entrar a la app (`/app`), la interfaz SHALL mostrar directamente la sala
+jugable salvo que corresponda el modo clásico (la lista, y desde ella el formulario).
+`/app/nueva` SHALL llevar a `/app` cuando corresponde la sala. SHALL mostrar el clásico
 cuando la URL tenga `?modo=clasico`, cuando el usuario prefiera reducir el
-movimiento, en pantallas táctiles chicas, cuando la app esté dentro de un iframe
-o cuando el navegador no pueda dibujar la sala. `?modo=sala` SHALL forzar la sala
+movimiento, en pantallas táctiles chicas o cuando el navegador no pueda dibujar la sala. `?modo=sala` SHALL forzar la sala
 salvo que el navegador no pueda dibujarla.
 
 #### Scenario: Escritorio común
-- **WHEN** se entra a `/app/nueva` desde una computadora sin preferencias especiales
+- **WHEN** se entra a `/app` o a `/app/nueva` desde una computadora sin preferencias especiales
 - **THEN** se ve la sala con el personaje en la entrada
 
 #### Scenario: Reducir movimiento
@@ -25,20 +25,24 @@ salvo que el navegador no pueda dibujarla.
 
 #### Scenario: Dentro del monitor 3D
 - **WHEN** la app se muestra dentro del iframe del recorrido 3D
-- **THEN** se ve el formulario clásico
+- **THEN** se ve la sala, achicada para entrar entera en la pantalla del monitor
 
 #### Scenario: Forzar clásico
 - **WHEN** se entra a `/app/nueva?modo=clasico`
 - **THEN** se ve el formulario clásico aunque el equipo soporte la sala
 
-### Requirement: Cambiar de modo a mano
-La sala SHALL tener siempre visible un botón "Usar formulario clásico" que lleva
-al formulario clásico. El formulario clásico SHALL ofrecer "Probar la sala" cuando
-el equipo la soporte.
+#### Scenario: La elección se recuerda en la sesión
+- **WHEN** se eligió el modo clásico a mano y después se vuelve a `/app` sin `?modo=`
+- **THEN** se ve la lista, no la sala
 
-#### Scenario: Pasar al clásico
-- **WHEN** en la sala se toca "Usar formulario clásico"
-- **THEN** se ve el formulario clásico y la URL queda con `?modo=clasico`
+### Requirement: Cambiar de modo a mano
+La sala SHALL NOT mostrar un botón para pasar al formulario clásico; al clásico se
+llega con `?modo=clasico`. La lista y el formulario clásico SHALL ofrecer "Probar la
+sala" cuando el equipo la soporte.
+
+#### Scenario: Sin botón al clásico
+- **WHEN** se ve la sala
+- **THEN** no hay botón "Usar formulario clásico"
 
 ### Requirement: Movimiento por la sala
 El personaje SHALL moverse con las flechas y con WASD mientras la sala tenga el
@@ -52,6 +56,10 @@ paredes, mostrador ni muebles. Las teclas de juego SHALL NOT desplazar la págin
 #### Scenario: Chocar con una pared
 - **WHEN** el personaje camina contra una pared
 - **THEN** queda pegado a ella sin atravesarla
+
+#### Scenario: La sala perdió el foco
+- **WHEN** se hace clic fuera del juego y la sala pierde el foco
+- **THEN** encima del juego aparece el aviso "Hacé clic en el juego para seguir moviéndote", y al tocarlo la sala recupera el foco
 
 ### Requirement: Usar la mesa del formulario
 Cuando el personaje esté junto a la mesa del formulario, la interfaz SHALL mostrar

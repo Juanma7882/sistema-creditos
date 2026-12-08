@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { useNavigate } from 'react-router'
 import { AvisoSala } from './AvisoSala'
 import { ALTO_LOGICO, ANCHO_LOGICO, calcularCamara, dibujar } from './dibujo'
 import { Expediente } from './Expediente'
@@ -44,7 +43,6 @@ interface Props {
  * la habitación (para anunciarla), qué hay cerca, si alguien habla y qué diálogo está abierto.
  */
 export default function SalaJuego({ inicio = SALA.salon.inicio }: Props) {
-  const navigate = useNavigate()
   const canvas = useRef<HTMLCanvasElement>(null)
   const habitacionInicial = inicio.habitacion ?? 'salon'
   const habitacionActual = useRef<IdHabitacion>(habitacionInicial)
@@ -62,6 +60,8 @@ export default function SalaJuego({ inicio = SALA.salon.inicio }: Props) {
   const [hojaAbierta, setHojaAbierta] = useState(false)
   const [versionHoja, setVersionHoja] = useState(0) // cambia al crear: la hoja vuelve en blanco
   const [expedienteAbierto, setExpedienteAbierto] = useState(false)
+  // Sin foco, las teclas no le llegan al juego (por ejemplo, tras un clic afuera): se avisa encima.
+  const [conFoco, setConFoco] = useState(true)
   const pausada = useRef(false)
 
   // Loop de juego.
@@ -211,25 +211,17 @@ export default function SalaJuego({ inicio = SALA.salon.inicio }: Props) {
   const persona = SALA[habitacion].personas.find((p) => p.id === cercano)
 
   return (
-    <section aria-labelledby="titulo-sala" className="mx-auto max-w-4xl">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 id="titulo-sala" className="text-2xl font-semibold tracking-tight">
-            Nueva solicitud
-          </h1>
-          <p id="instrucciones-sala" className="mt-1 text-sm text-texto-suave">
-            Mové a tu personaje con las flechas o WASD. Acercate a la mesa con la hoja y apretá E para completar la
-            solicitud. Por la puerta “Gerencia” se pasa a la oficina, donde el escritorio sirve para ver y decidir las
-            solicitudes.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => navigate('/app/nueva?modo=clasico')}
-          className="rounded-lg border border-borde px-4 py-2 text-sm hover:border-acento"
-        >
-          Usar formulario clásico
-        </button>
+    // El ancho también depende del alto: así la sala entra entera en el monitor del recorrido 3D (1024×576).
+    <section aria-labelledby="titulo-sala" className="mx-auto max-w-[min(56rem,calc((100svh_-_14rem)*16/9))]">
+      <div className="mb-4">
+        <h1 id="titulo-sala" className="text-2xl font-semibold tracking-tight">
+          Sala del banco
+        </h1>
+        <p id="instrucciones-sala" className="mt-1 text-sm text-texto-suave">
+          Mové a tu personaje con las flechas o WASD. Acercate a la mesa con la hoja y apretá E para completar la
+          solicitud. Por la puerta “Gerencia” se pasa a la oficina, donde el escritorio sirve para ver y decidir las
+          solicitudes.
+        </p>
       </div>
 
       <div className="relative overflow-hidden rounded-2xl border-4 border-borde bg-black">
@@ -242,14 +234,28 @@ export default function SalaJuego({ inicio = SALA.salon.inicio }: Props) {
           aria-describedby="instrucciones-sala"
           onKeyDown={alApretar}
           onKeyUp={alSoltar}
+          onFocus={() => setConFoco(true)}
           onBlur={() => {
             teclas.current = SIN_TECLAS // que el personaje no siga caminando solo
+            setConFoco(false)
           }}
           className="sala-canvas block aspect-video w-full focus:outline-none focus-visible:ring-4 focus-visible:ring-acento/60"
         />
         <p className="pointer-events-none absolute left-3 top-3 rounded bg-black/60 px-2 py-0.5 font-mono text-xs text-white/90">
           {SALA[habitacion].nombre}
         </p>
+        {/* Con la hoja o el expediente abiertos el foco está en el diálogo a propósito: ahí no se avisa. */}
+        {!conFoco && !hojaAbierta && !expedienteAbierto && (
+          <button
+            type="button"
+            onClick={() => canvas.current?.focus({ preventScroll: true })}
+            className="absolute inset-0 flex items-center justify-center bg-black/45"
+          >
+            <span className="rounded-lg border-2 border-white/80 bg-[#140f26]/90 px-4 py-2 font-mono text-sm text-white shadow-lg">
+              Hacé clic en el juego para seguir moviéndote
+            </span>
+          </button>
+        )}
         <p role="status" className="sr-only">
           {anuncioHabitacion}
         </p>
