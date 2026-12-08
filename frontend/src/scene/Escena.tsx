@@ -10,6 +10,7 @@ import { Escritorio } from './cuarto/Escritorio'
 import { Monitor } from './cuarto/Monitor'
 import { Pared } from './cuarto/Pared'
 import { Teclado } from './cuarto/Teclado'
+import { Arbol } from './final/Arbol'
 import { RigCamara } from './RigCamara'
 
 export function Escena({ progreso }: { progreso: RefObject<number> }) {
@@ -43,6 +44,7 @@ export function Escena({ progreso }: { progreso: RefObject<number> }) {
       <Control />
       <Accesorios />
       <Pared />
+      <Arbol progreso={progreso} />
 
       {/* Bloom: solo brillan los colores que superan 1 (luminanceThreshold). */}
       {calidadAlta && (

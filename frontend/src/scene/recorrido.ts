@@ -16,19 +16,24 @@ export const RECORRIDO: PuntoClave[] = [
   // Acercándose al escritorio
   { progreso: 0.25, posicion: [0.15, 1.45, 2.3], mira: [0, 1.3, -0.4], parallax: 0.6 },
   // Frente al monitor: la app ocupa la vista y la cámara queda quieta
-  { progreso: 0.4, posicion: [0, 1.27, 0.98], mira: [0, 1.27, -0.2], parallax: 0 },
-  { progreso: 0.58, posicion: [0, 1.27, 0.98], mira: [0, 1.27, -0.2], parallax: 0 },
-  // Adentro de la pantalla: tan cerca que la pantalla tapa toda la vista (ahí aparece el árbol)
-  { progreso: 0.74, posicion: [0, 1.27, 0.38], mira: [0, 1.27, -0.2], parallax: 0 },
-  { progreso: 1, posicion: [0, 1.27, 0.38], mira: [0, 1.27, -0.2], parallax: 0 },
+  { progreso: 0.4, posicion: [0, 1.27, 0.75], mira: [0, 1.27, -0.2], parallax: 0 },
+  { progreso: 0.58, posicion: [0, 1.27, 0.75], mira: [0, 1.27, -0.2], parallax: 0 },
+  // Se aleja del monitor y empieza a girar hacia la derecha, donde se arma el árbol
+  { progreso: 0.7, posicion: [0.15, 1.45, 2.1], mira: [0.7, 1.25, -0.4], parallax: 0.3 },
+  // Frente al árbol (que está en ARBOL.posicion = [2.3, 0, 0.3]), con el escritorio a la izquierda.
+  // Mira un poco por encima del centro del árbol para dejar lugar al saludo arriba.
+  { progreso: 0.84, posicion: [0.6, 1.45, 3.7], mira: [2.3, 1.3, 0.3], parallax: 0.4 },
+  { progreso: 1, posicion: [0.6, 1.45, 3.7], mira: [2.3, 1.3, 0.3], parallax: 0.4 },
 ]
 
 // Tramo del scroll en el que la app del monitor está encendida y se puede usar.
 export const TRAMO_MONITOR = { desde: 0.37, hasta: 0.61 }
 
-// Desde acá la pantalla se oscurece mientras la cámara entra, y en ENTRADA_PANTALLA.hasta
-// aparece la capa con el árbol (ya estamos "adentro").
-export const ENTRADA_PANTALLA = { desde: 0.62, hasta: 0.74 }
+// Al dejar el monitor aparece el árbol y se empieza a armar mientras la cámara gira hacia él.
+export const INICIO_ARBOL = 0.62
+
+// Desde acá la cámara ya llegó al árbol y aparece el saludo.
+export const LLEGADA_ARBOL = 0.82
 
 // Arranca y frena suave (en vez de velocidad constante).
 function suavizar(u: number): number {

@@ -6,3 +6,8 @@ export const PANTALLA = {
   alto: 0.675, // 16:9
   centro: [0, 1.27, -0.2] as [number, number, number],
 }
+
+// Árbol de Navidad del final, en el piso a la derecha del escritorio (que llega hasta x = 1.2).
+export const ARBOL = {
+  posicion: [2.3, 0, 0.3] as [number, number, number],
+}

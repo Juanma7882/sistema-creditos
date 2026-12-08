@@ -82,7 +82,7 @@ app/                  store de Redux y hooks tipados
 features/solicitudes/ api, slice, esquema Zod, hook de simulación, componentes y páginas
 shared/               formato es-AR, banner de error, layout, límite de error
 inicio/               elige entre el recorrido 3D y la versión simple; loader con el nombre
-scene/                escena 3D: recorrido, cámara, cuarto/ (objetos) y final/ (árbol adentro de la pantalla)
+scene/                escena 3D: recorrido, cámara, cuarto/ (objetos) y final/ (árbol 3D al lado del escritorio)
 sala/                 sala jugable: salón y oficina, movimiento, puertas, dibujo, la hoja y el expediente
 ```
 
@@ -215,19 +215,23 @@ Valores verificados en los tests:
 - **Todo hecho con código:** geometrías básicas de three.js y texturas dibujadas con
   canvas 2D (mural pixelado, carteles, polaroids, notas, ciudad nocturna). No hay
   modelos ni fuentes que descargar.
-- **El final está adentro del monitor:** después de la app, la cámara se mete en la
-  pantalla (un velo la oscurece mientras se acerca) y, cuando la pantalla ya tapa toda
-  la vista, aparece una capa HTML encima del 3D con el árbol y el saludo. El árbol es
-  canvas 2D (agujas sobre un cono, luces en espiral que "arman" el árbol, adornos,
-  cinta y moño) y se vuelve a armar cada vez que se entra. Está inspirado en el pen
-  *Christmas Tree 2026* de NANOUU, reescrito y simplificado. El saludo se escribe
-  animando el trazo de un SVG, como en el pen *Escritura animada* de Carmen Ansio; en
-  vez de un trazo dibujado a mano, se anima el contorno de una fuente cursiva del sistema.
+- **El final es un árbol 3D al lado del escritorio:** después de la app, la cámara se
+  aleja del monitor y gira a la derecha, donde un árbol de Navidad se arma solo: tres
+  cometas suben en espiral y las agujas, luces y adornos aparecen a su paso; al final
+  salta la estrella y se escribe el saludo. Las piezas viven en coordenadas de un cono
+  (`final/modeloArbol.ts`, sin three.js, con tests) y se dibujan con pocas llamadas: las
+  agujas son un solo `LineSegments`, las luces dos `Points` con mezcla aditiva, los
+  adornos una malla instanciada. "Armarlo" es ir dibujando más de cada lista (vienen
+  ordenadas por momento de aparición) y descubrir el follaje con un plano de recorte.
+  Un clic en el árbol lo vuelve a armar. Está inspirado en el pen *Christmas Tree 2026*
+  de NANOUU, reescrito para 3D y simplificado. El saludo se escribe animando el trazo de
+  un SVG, como en el pen *Escritura animada* de Carmen Ansio; en vez de un trazo dibujado
+  a mano, se anima el contorno de una fuente cursiva del sistema.
 - **Bloom selectivo:** solo brillan los materiales con color mayor a 1; el resto de
   la escena no se lava.
 - **Rendimiento:** resolución limitada a 1,5x y `PerformanceMonitor`: si caen los FPS,
   se apaga el bloom y baja la resolución. Las teclas del teclado son una malla instanciada
-  (una sola llamada de dibujo). El árbol solo se dibuja mientras se ve.
+  (una sola llamada de dibujo). El árbol no existe en pantalla hasta que la cámara deja el monitor.
 
 ### Sala de nueva solicitud
 

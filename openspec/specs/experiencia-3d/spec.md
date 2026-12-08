@@ -23,11 +23,26 @@ cada 500 ms con un fundido.
 
 ### Requirement: Recorrido con scroll
 El scroll SHALL mover la cámara desde la vista del cuarto hasta el monitor, donde
-la app de crédito queda usable, y después se mete en la pantalla, donde está el árbol final.
+la app de crédito queda usable, y después se aleja del monitor y gira hacia la derecha
+del escritorio, donde está el árbol final.
 
 #### Scenario: App dentro del monitor
 - **WHEN** la cámara llega al monitor
 - **THEN** la pantalla muestra la app real y se puede crear, editar y borrar ahí mismo
+
+### Requirement: Árbol final en 3D
+A la derecha del escritorio SHALL haber un árbol de Navidad 3D que no se ve hasta que la
+cámara deja el monitor; ahí SHALL armarse solo (cometas en espiral que hacen aparecer
+agujas, luces y adornos, y al final la estrella) mientras la cámara gira hacia él. Al
+llegar SHALL escribirse el saludo "¡Felices fiestas!" encima de la escena.
+
+#### Scenario: Seguir scrolleando después de la app
+- **WHEN** se scrollea más allá del monitor
+- **THEN** la cámara se aleja, gira hacia el árbol y el árbol se arma desde cero
+
+#### Scenario: Volver a armarlo
+- **WHEN** se hace clic en el árbol
+- **THEN** el árbol se vuelve a armar desde cero
 
 ### Requirement: Salidas y versión simple
 SHALL existir siempre un botón "Saltar intro" que lleva a `/app`. Con "reducir

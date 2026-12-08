@@ -1,8 +1,7 @@
 import { Html } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef, type RefObject } from 'react'
-import type { MeshBasicMaterial } from 'three'
-import { ENTRADA_PANTALLA, TRAMO_MONITOR } from '../recorrido'
+import { TRAMO_MONITOR } from '../recorrido'
 import { crearTexturaCiudad } from '../texturas'
 import { ALTO_ESCRITORIO, PANTALLA } from './medidas'
 
@@ -29,7 +28,6 @@ export function Monitor({ progreso }: { progreso: RefObject<number> }) {
   const capaApp = useRef<HTMLDivElement>(null)
   const appEncendida = useRef(false)
   const acumulado = useRef(0)
-  const oscuridad = useRef<MeshBasicMaterial>(null)
 
   useFrame((_, delta) => {
     acumulado.current += delta
@@ -41,12 +39,6 @@ export function Monitor({ progreso }: { progreso: RefObject<number> }) {
     // Se toca el DOM directo (sin setState): esto corre en cada frame y no debe re-renderizar React.
     const p = progreso.current
 
-    // Al entrar en la pantalla, un velo del color del fondo del árbol la va tapando:
-    // así el cambio a la capa del árbol no se nota.
-    if (oscuridad.current) {
-      const avance = (p - ENTRADA_PANTALLA.desde) / (ENTRADA_PANTALLA.hasta - ENTRADA_PANTALLA.desde)
-      oscuridad.current.opacity = Math.min(Math.max(avance, 0), 1)
-    }
     const encendida = p >= TRAMO_MONITOR.desde && p <= TRAMO_MONITOR.hasta
     const capa = capaApp.current
     if (capa && encendida !== appEncendida.current) {
@@ -71,11 +63,6 @@ export function Monitor({ progreso }: { progreso: RefObject<number> }) {
       <mesh>
         <planeGeometry args={[PANTALLA.ancho, PANTALLA.alto]} />
         <meshBasicMaterial map={ciudad.textura} color={[1.35, 1.35, 1.35]} toneMapped={false} />
-      </mesh>
-
-      <mesh position={[0, 0, 0.001]}>
-        <planeGeometry args={[PANTALLA.ancho, PANTALLA.alto]} />
-        <meshBasicMaterial ref={oscuridad} color="#160d2c" transparent opacity={0} />
       </mesh>
 
       {/* Pie */}

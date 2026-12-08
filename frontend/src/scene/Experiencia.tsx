@@ -3,23 +3,23 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { NOMBRE } from '../inicio/LoaderNombre'
 import { Escena } from './Escena'
-import { PantallaNavidad } from './final/PantallaNavidad'
-import { ENTRADA_PANTALLA, TRAMO_MONITOR } from './recorrido'
+import { SaludoEscrito } from '../shared/SaludoEscrito'
+import { LLEGADA_ARBOL, TRAMO_MONITOR } from './recorrido'
 
-type Seccion = 'cuarto' | 'monitor' | 'entrando' | 'final'
+type Seccion = 'cuarto' | 'monitor' | 'girando' | 'final'
 
 function seccionDe(progreso: number): Seccion {
   if (progreso < TRAMO_MONITOR.desde) return 'cuarto'
   if (progreso <= TRAMO_MONITOR.hasta) return 'monitor'
-  if (progreso < ENTRADA_PANTALLA.hasta) return 'entrando'
+  if (progreso < LLEGADA_ARBOL) return 'girando'
   return 'final'
 }
 
 const LEYENDAS: Record<Seccion, string> = {
   cuarto: 'Scrolleá para entrar ↓',
-  monitor: 'Esta es la app real: probala acá mismo. Seguí scrolleando para entrar a la pantalla ↓',
-  entrando: '↓',
-  final: '',
+  monitor: 'Esta es la app real: probala acá mismo. Seguí scrolleando ↓',
+  girando: '↓',
+  final: 'Clic en el árbol para volver a armarlo',
 }
 
 /**
@@ -59,7 +59,10 @@ export default function Experiencia({ onLista }: { onLista: () => void }) {
         </Canvas>
       </div>
 
-      <PantallaNavidad activa={seccion === 'final'} />
+      {/* El saludo se escribe al llegar al árbol (se vuelve a montar cada vez que se llega). */}
+      {seccion === 'final' && (
+        <SaludoEscrito className="pointer-events-none fixed inset-x-0 top-[4%] z-20 mx-auto w-[min(90vw,46rem)]" />
+      )}
 
       {/* Solo genera el largo del scroll: 7 pantallas de alto. */}
       <div style={{ height: '700vh' }} />
