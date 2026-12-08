@@ -85,6 +85,11 @@ dialog::backdrop {
   --color-exito: #15803d;
   --color-aviso: #a16207;
   width: min(60rem, calc(100vw - 2rem));
+  /* Alto fijo: si dependiera del contenido, al cambiar de cuaderno (esqueletos → fichas → vacío)
+     el diálogo, centrado con margin:auto, se re-centraría y "saltaría". El gutter reservado evita
+     que la barra de scroll al aparecer cambie el ancho útil. */
+  height: min(48rem, calc(100vh - 2rem));
+  scrollbar-gutter: stable;
 }
 
 /* Los cuadernos son lomos de colores que asoman: el elegido sube y se pega a las fichas. */
