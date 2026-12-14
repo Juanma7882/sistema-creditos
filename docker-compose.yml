@@ -1,4 +1,5 @@
 # Levanta todo con: docker compose up --build
+# Con recarga automática al cambiar el código: docker compose up --build --watch
 # App en http://localhost:8090
 #
 # Las credenciales por defecto son solo para desarrollo local (no son secretos reales).
@@ -29,6 +30,13 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    # Con `docker compose up --build --watch`, un cambio en el código vuelve a armar la imagen solo.
+    develop:
+      watch:
+        - action: rebuild
+          path: ./backend/src
+        - action: rebuild
+          path: ./backend/pom.xml
 
   frontend:
     build: ./frontend
@@ -37,6 +45,37 @@ services:
       - "${APP_PORT:-8090}:80"
     depends_on:
       - backend
+    develop:
+      watch:
+        - action: rebuild
+          path: ./frontend
+          ignore:
+            - node_modules/
+            - dist/
+
+  # Modo desarrollo: docker compose --profile dev up  →  http://localhost:5173
+  # Vite sirve el código montado desde ./frontend y aplica cada cambio al instante (HMR), sin F5.
+  frontend-dev:
+    profiles: [dev]
+    image: node:22-alpine
+    working_dir: /app
+    environment:
+      API_URL: http://backend:8080
+      VITE_POLLING: "1"
+    volumes:
+      - ./frontend:/app
+      # node_modules propio del contenedor (Linux): los binarios del de Windows no sirven acá.
+      - frontend-dev-modules:/app/node_modules
+    # Reinstala dependencias solo si cambió package-lock.json desde la última vez.
+    command: >
+      sh -c "sha1sum package-lock.json > /tmp/lock.sha &&
+      (cmp -s /tmp/lock.sha node_modules/.lock.sha || (npm ci && cp /tmp/lock.sha node_modules/.lock.sha)) &&
+      npm run dev -- --host 0.0.0.0 --port 5173"
+    ports:
+      - "${DEV_PORT:-5173}:5173"
+    depends_on:
+      - backend
 
 volumes:
   datos-db:
+  frontend-dev-modules:

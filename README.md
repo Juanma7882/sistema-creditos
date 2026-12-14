@@ -20,6 +20,13 @@ docker compose up --build
 Abrir **http://localhost:8090**: arranca un recorrido 3D con la app adentro del monitor.
 Para ir directo a la app: **http://localhost:8090/app** (o el botón "Saltar intro").
 
+**Para desarrollar:**
+
+- `docker compose --profile dev up` también levanta Vite en **http://localhost:5173**,
+  con el código de `frontend/` montado. Los cambios aparecen al instante, sin F5.
+- `docker compose up --build --watch` vuelve a armar las imágenes solo cuando cambia el
+  código. Sirve para probar el build de producción.
+
 **Nueva solicitud es una sala de banco jugable:** caminás con las flechas o WASD hasta
 la mesa con el signo **!** y apretás **E** (o "Usar la mesa") para completar la hoja.
 Por la puerta **"Gerencia"** pasás a la oficina: en el escritorio se ven, filtran,

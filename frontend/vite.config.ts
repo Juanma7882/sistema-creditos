@@ -14,6 +14,9 @@ export default defineConfig({
     chunkSizeWarningLimit: 1200,
   },
   server: {
+    // Dentro de Docker en Windows los avisos de "archivo cambiado" no cruzan el volumen montado:
+    // con VITE_POLLING=1 Vite revisa los archivos cada tanto en lugar de esperar el aviso.
+    watch: process.env.VITE_POLLING === '1' ? { usePolling: true, interval: 300 } : undefined,
     proxy: {
       '/api': destinoApi,
     },
