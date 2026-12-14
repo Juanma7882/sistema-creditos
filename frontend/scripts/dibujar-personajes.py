@@ -253,9 +253,10 @@ TORSOS['traje']['espalda'] = TORSOS['abierta']['espalda']
 PIERNAS = {
     'frente_parado': ["....kLLkkLLk....", "....kLLkkLLk....", "...kFFk..kFFk..."],
     'frente_paso': ["....kLLkkLLk....", "....kLLkkFFk....", "...kFFk........."],
-    'lado_parado': [".....kLLLLk.....", ".....kLLLLk.....", ".....kFFFFFk...."],
-    'lado_paso_a': ["....kLLkLLk.....", "...kLLk.kLLk....", "..kFFFk..kFFFk.."],
-    'lado_paso_b': [".....kLLLLk.....", "......kLLk......", ".....kFFFFk....."],
+    # De costado las piernas no pasan del ancho del torso (columnas 4 a 10) más un píxel.
+    'lado_parado': [".....kLLLk......", ".....kLLLk......", ".....kFFFFk....."],
+    'lado_paso_a': [".....kLLLk......", "....kLLkLLk.....", "...kFFk.kFFk...."],
+    'lado_paso_b': [".....kLLLk......", "......kLLk......", "......kFFFk....."],
 }
 
 # ---------------------------------------------------------------- colores

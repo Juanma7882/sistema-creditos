@@ -27,6 +27,10 @@ BRILLO = (255, 255, 255, 150)
 TAPIZ = (47, 74, 122)
 TAPIZ_CLARO = (69, 102, 160)
 TAPIZ_OSCURO = (34, 53, 90)
+TAPIZ_BRILLO = (110, 140, 196)
+MADERA_CLARA = (226, 182, 126)
+CUERO_BOTON = (80, 16, 26)
+CUERO_BRILLO = (186, 64, 76)
 HOJA = (63, 154, 82)
 HOJA_OSCURA = (42, 112, 58)
 HOJA_CLARA = (108, 192, 112)
@@ -135,12 +139,21 @@ def mesa_formularios():
 def silla():
     """Silla vista de atrás (mirando a la mesa): asiento arriba y respaldo abajo."""
     im, d = lienzo(1, 1)
-    caja(d, 3, 2, 12, 8, MADERA)
-    caja(d, 2, 8, 13, 12, MADERA_MEDIA)
-    for x in (5, 8, 11):
-        d.line([x - 1, 9, x - 1, 11], fill=MADERA_OSCURA)
-    d.rectangle([3, 13, 4, 15], fill=CONTORNO)
-    d.rectangle([11, 13, 12, 15], fill=CONTORNO)
+    # Asiento tapizado (se ve por encima del respaldo).
+    caja(d, 3, 1, 12, 7, TAPIZ_CLARO)
+    d.line([4, 2, 11, 2], fill=TAPIZ_BRILLO)
+    d.line([4, 6, 11, 6], fill=TAPIZ)
+    # Respaldo: travesaño curvo arriba, dos listones y las patas traseras que siguen a los parantes.
+    caja(d, 2, 6, 13, 9, MADERA)
+    d.line([3, 7, 12, 7], fill=MADERA_CLARA)
+    d.point((2, 6), fill=(0, 0, 0, 0))
+    d.point((13, 6), fill=(0, 0, 0, 0))
+    for x0 in (2, 11):                                # parantes que bajan como patas
+        caja(d, x0, 9, x0 + 2, 14, MADERA_MEDIA)
+        d.line([x0 + 1, 13, x0 + 1, 13], fill=MADERA_OSCURA)
+    for x0 in (5, 8):                                 # listones del respaldo
+        caja(d, x0, 9, x0 + 2, 12, MADERA_MEDIA)
+    d.line([4, 12, 11, 12], fill=CONTORNO)            # travesaño de abajo
     return cortar(im)
 
 
@@ -369,13 +382,28 @@ def escritorio():
 def sillon():
     """Sillón de cuero detrás del escritorio, visto de frente: respaldo alto arriba."""
     im, d = lienzo(1, 1)
-    caja(d, 2, 0, 13, 9, ROJO_OSCURO)
-    d.line([3, 1, 12, 1], fill=ROJO)
-    for x in (5, 8, 11):
-        d.point((x - 1, 4), fill=(80, 16, 26))
-    caja(d, 1, 8, 14, 12, ROJO)
-    d.rectangle([7, 13, 8, 15], fill=METAL_OSCURO)
-    d.rectangle([4, 14, 11, 14], fill=METAL_OSCURO)
+    vacio = (0, 0, 0, 0)
+    # Respaldo alto con esquinas redondeadas, brillo del cuero y capitoné.
+    caja(d, 3, 0, 12, 9, ROJO_OSCURO)
+    for p in ((3, 0), (12, 0)):
+        d.point(p, fill=vacio)
+    d.point((4, 1), fill=CONTORNO)
+    d.point((11, 1), fill=CONTORNO)
+    d.line([5, 1, 10, 1], fill=ROJO)
+    d.line([4, 2, 4, 7], fill=ROJO)
+    for x, y in ((6, 3), (9, 3), (6, 6), (9, 6)):
+        d.point((x, y), fill=CUERO_BOTON)
+    # Apoyabrazos a los costados y almohadón del asiento.
+    for x0 in (1, 12):
+        caja(d, x0, 6, x0 + 2, 11, ROJO_OSCURO)
+        d.point((x0 + 1, 7), fill=ROJO)
+    caja(d, 3, 9, 12, 12, ROJO)
+    d.line([4, 10, 11, 10], fill=CUERO_BRILLO)
+    # Columna y base de cinco rayos con ruedas.
+    d.rectangle([7, 13, 8, 13], fill=METAL_OSCURO)
+    d.line([4, 14, 11, 14], fill=METAL)
+    for x in (3, 7, 12):
+        d.point((x, 15), fill=CONTORNO)
     return cortar(im)
 
 
