@@ -144,7 +144,7 @@ describe('SalaJuego', () => {
     await userEvent.type(screen.getByLabelText(/Tasa/), '45')
     await userEvent.click(screen.getByRole('button', { name: 'Crear solicitud' }))
 
-    expect(await screen.findByText('Solicitud creada. La podés ver en la oficina.')).toBeInTheDocument()
+    expect(await screen.findByText('Solicitud creada. Seguí la flecha hasta la Gerencia para verla.')).toBeInTheDocument()
     expect(hoja().open).toBe(false)
     expect(screen.getByRole('application')).toHaveFocus()
     expect(screen.getByRole('heading', { name: 'Sala del banco' })).toBeInTheDocument()

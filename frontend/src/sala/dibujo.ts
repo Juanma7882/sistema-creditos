@@ -98,6 +98,29 @@ function dibujarIndicador(ctx: CanvasRenderingContext2D, zona: Rect, tiempo: num
   ctx.fillRect(x - 1, y, 2, 2)
 }
 
+// Flecha grande que rebota sobre una zona (la puerta de la gerencia) para guiar al personaje.
+function dibujarFlecha(ctx: CanvasRenderingContext2D, zona: Rect, tiempo: number) {
+  const x = Math.round((zona.x + zona.ancho / 2) * T)
+  const punta = Math.round(zona.y * T + 2 + Math.abs(Math.sin(tiempo * 5)) * 5)
+  // Silueta apuntando hacia abajo: asta de 6 px y punta de 14 px; con margen, el borde oscuro.
+  const forma = (margen: number) => {
+    ctx.beginPath()
+    ctx.moveTo(x - 3 - margen, punta - 16 - margen)
+    ctx.lineTo(x + 3 + margen, punta - 16 - margen)
+    ctx.lineTo(x + 3 + margen, punta - 8)
+    ctx.lineTo(x + 7 + margen * 2, punta - 8)
+    ctx.lineTo(x, punta + margen * 2)
+    ctx.lineTo(x - 7 - margen * 2, punta - 8)
+    ctx.lineTo(x - 3 - margen, punta - 8)
+    ctx.closePath()
+    ctx.fill()
+  }
+  ctx.fillStyle = '#3b2f1e'
+  forma(1)
+  ctx.fillStyle = '#facc15'
+  forma(0)
+}
+
 // Marco que titila alrededor del mueble cuando el personaje lo puede usar.
 function dibujarResaltado(ctx: CanvasRenderingContext2D, zona: Rect, tiempo: number) {
   ctx.strokeStyle = `rgba(255, 255, 255, ${0.55 + Math.sin(tiempo * 6) * 0.35})`
@@ -111,11 +134,14 @@ export interface Cuadro {
   camara: Camara
   cercano: Interactuable | null
   tiempo: number // segundos desde que arrancó la sala, para animaciones
+  // Lugar al que guiar (la puerta de la gerencia tras crear una solicitud): se marca con una flecha
+  // y se apagan los "!" de los muebles, para que la vista vaya ahí.
+  guiarA?: Rect | null
 }
 
 /** Dibuja un cuadro completo. El contexto ya viene escalado a la resolución lógica. */
 export function dibujar(ctx: CanvasRenderingContext2D, atlas: CanvasImageSource, cuadro: Cuadro) {
-  const { mapa, jugador, camara, cercano, tiempo } = cuadro
+  const { mapa, jugador, camara, cercano, tiempo, guiarA } = cuadro
   ctx.imageSmoothingEnabled = false
   ctx.fillStyle = '#000'
   ctx.fillRect(0, 0, ANCHO_LOGICO, ALTO_LOGICO)
@@ -148,8 +174,9 @@ export function dibujar(ctx: CanvasRenderingContext2D, atlas: CanvasImageSource,
 
   for (const usable of mapa.usables) {
     if (cercano === usable.id) dibujarResaltado(ctx, usable.zona, tiempo)
-    else dibujarIndicador(ctx, usable.zona, tiempo)
+    else if (!guiarA) dibujarIndicador(ctx, usable.zona, tiempo)
   }
+  if (guiarA) dibujarFlecha(ctx, guiarA, tiempo)
 
   ctx.restore()
 }

@@ -63,6 +63,9 @@ export default function SalaJuego({ inicio = SALA.salon.inicio }: Props) {
   // Sin foco, las teclas no le llegan al juego (por ejemplo, tras un clic afuera): se avisa encima.
   const [conFoco, setConFoco] = useState(true)
   const pausada = useRef(false)
+  // Tras crear una solicitud, una flecha sobre la puerta "Gerencia" indica adónde ir a verla;
+  // se apaga al entrar a la oficina.
+  const guiandoAGerencia = useRef(false)
 
   // Loop de juego.
   useEffect(() => {
@@ -112,6 +115,7 @@ export default function SalaJuego({ inicio = SALA.salon.inicio }: Props) {
         if (puerta) {
           const { habitacion: destino, x, y, mira } = puerta.destino
           habitacionActual.current = destino
+          if (destino === 'oficina') guiandoAGerencia.current = false
           jugador.current = { ...crearJugador(x, y), direccion: mira }
           teclas.current = SIN_TECLAS // que no siga caminando de largo en la otra habitación
           if (!prefiereMenosMovimiento()) fundidoHasta.current = ahora + MS_FUNDIDO
@@ -129,6 +133,7 @@ export default function SalaJuego({ inicio = SALA.salon.inicio }: Props) {
           camara: calcularCamara(jugador.current, mapa),
           cercano: cercanoActual.current,
           tiempo: (ahora - arranque) / 1000,
+          guiarA: guiandoAGerencia.current && mapa.id === 'salon' ? mapa.puertas[0].zona : null,
         })
         const falta = fundidoHasta.current - ahora
         if (falta > 0) {
@@ -172,7 +177,8 @@ export default function SalaJuego({ inicio = SALA.salon.inicio }: Props) {
   function alCrear() {
     cerrarHoja()
     setVersionHoja((v) => v + 1)
-    setUltimoAviso('Solicitud creada. La podés ver en la oficina.')
+    guiandoAGerencia.current = true
+    setUltimoAviso('Solicitud creada. Seguí la flecha hasta la Gerencia para verla.')
   }
 
   function abrirExpediente() {
