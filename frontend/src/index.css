@@ -36,6 +36,33 @@ body {
   }
 }
 
+/* Barras de desplazamiento con la paleta. Va en `*` y no en html porque scrollbar-color se hereda
+   ya resuelto: así cada elemento lee sus propias variables y la hoja/expediente (que redefinen la
+   paleta como papel) quedan con una barra color papel sin regla aparte. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-borde) var(--color-superficie);
+}
+
+/* Safari todavía no tiene scrollbar-color. */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-superficie);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-borde);
+    border: 2px solid var(--color-superficie);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-acento-fuerte);
+  }
+}
+
 /* Fondo detrás del <dialog> de confirmación. */
 dialog::backdrop {
   background: rgb(15 10 31 / 0.75);
