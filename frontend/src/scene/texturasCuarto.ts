@@ -177,6 +177,55 @@ export function crearTexturaPolaroid(tono: number, motivo: 'luna' | 'corazon' | 
   return nuevaTextura(canvas, true)
 }
 
+/**
+ * Polaroid con la miniatura de un video: la foto se recorta al cuadrado del centro, lleva un
+ * botón de play encima y un epígrafe en el borde blanco de abajo. La imagen carga después,
+ * así que se redibuja y se avisa a la textura cuando llega.
+ */
+export function crearTexturaPolaroidVideo(urlImagen: string, epigrafe: string) {
+  const { canvas, ctx } = crearLienzo(200, 240)
+  const textura = nuevaTextura(canvas)
+
+  function dibujar(imagen?: HTMLImageElement) {
+    ctx.fillStyle = '#f5f3ff'
+    ctx.fillRect(0, 0, 200, 240)
+    ctx.fillStyle = '#1e1033'
+    ctx.fillRect(15, 15, 170, 170)
+    if (imagen) {
+      // Recorte "cover": el lado corto de la imagen ocupa todo el cuadro.
+      const lado = Math.min(imagen.width, imagen.height)
+      const sx = (imagen.width - lado) / 2
+      const sy = (imagen.height - lado) / 2
+      ctx.drawImage(imagen, sx, sy, lado, lado, 15, 15, 170, 170)
+    }
+    // Botón de play en la esquina, para no tapar el título de la miniatura
+    ctx.fillStyle = 'rgba(124, 58, 237, 0.9)'
+    ctx.beginPath()
+    ctx.arc(160, 160, 17, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#ffffff'
+    ctx.beginPath()
+    ctx.moveTo(154, 151)
+    ctx.lineTo(154, 169)
+    ctx.lineTo(169, 160)
+    ctx.closePath()
+    ctx.fill()
+
+    ctx.fillStyle = '#4c1d95'
+    ctx.font = `bold 20px ${FUENTE_PIXEL}`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(epigrafe, 100, 212)
+    textura.needsUpdate = true
+  }
+
+  dibujar()
+  const imagen = new Image()
+  imagen.onload = () => dibujar(imagen)
+  imagen.src = urlImagen
+  return textura
+}
+
 /** Alfombrita del mouse con "FOCUS >> WIN". */
 export function crearTexturaAlfombra() {
   const { canvas, ctx } = crearLienzo(512, 154)

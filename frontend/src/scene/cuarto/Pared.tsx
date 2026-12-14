@@ -6,7 +6,9 @@ import {
   crearTexturaMural,
   crearTexturaNota,
   crearTexturaPolaroid,
+  crearTexturaPolaroidVideo,
 } from '../texturasCuarto'
+import miniaturaPatrones from './video-patrones.jpg'
 import { useParpadeoNeon } from '../useParpadeoNeon'
 
 // Todo lo que va en la pared del fondo (z = -1.5). Cada cosa se separa unos milímetros
@@ -71,8 +73,30 @@ const POLAROIDS = [
   { tono: 270, motivo: 'luna', posicion: [-1.95, 2.35], giro: 0.1 },
   { tono: 300, motivo: 'corazon', posicion: [-1.6, 2.4], giro: -0.07 },
   { tono: 250, motivo: 'estrellas', posicion: [-1.92, 1.88], giro: -0.05 },
-  { tono: 285, motivo: 'luna', posicion: [-1.57, 1.92], giro: 0.09 },
 ] as const
+
+// La cuarta polaroid es la miniatura del video del usuario sobre patrones de diseño; al tocarla
+// se abre el video en YouTube en otra pestaña.
+const VIDEO_PATRONES = 'https://youtu.be/e4BVCD-TrU8'
+
+function PolaroidVideo() {
+  const textura = useMemo(() => crearTexturaPolaroidVideo(miniaturaPatrones, 'patrones'), [])
+  return (
+    <mesh
+      position={[-1.57, 1.92, Z + 0.025]}
+      rotation-z={0.09}
+      onClick={(e) => {
+        e.stopPropagation()
+        window.open(VIDEO_PATRONES, '_blank', 'noopener,noreferrer')
+      }}
+      onPointerOver={() => (document.body.style.cursor = 'pointer')}
+      onPointerOut={() => (document.body.style.cursor = '')}
+    >
+      <planeGeometry args={[0.24, 0.29]} />
+      <meshBasicMaterial map={textura} color={[0.9, 0.88, 0.95]} toneMapped={false} />
+    </mesh>
+  )
+}
 
 const ALAMBRES = [-0.4, -0.2, 0, 0.2, 0.4]
 
@@ -101,6 +125,7 @@ function GrillaFotos() {
           <meshBasicMaterial map={texturas[i]} color={[0.9, 0.88, 0.95]} toneMapped={false} />
         </mesh>
       ))}
+      <PolaroidVideo />
     </group>
   )
 }
