@@ -2,12 +2,15 @@
 FROM node:22-alpine AS build
 WORKDIR /app
 
-# Dependencias primero (capa reutilizable mientras no cambie package-lock.json).
-COPY package.json package-lock.json ./
-RUN npm ci
+# pnpm en la versión fijada en package.json (campo packageManager), vía corepack.
+RUN corepack enable
+
+# Dependencias primero (capa reutilizable mientras no cambie pnpm-lock.yaml).
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
 
 COPY . .
-RUN npm run build
+RUN pnpm run build
 
 # --- Etapa 2: nginx sirve los archivos estáticos y reenvía /api al backend ---
 FROM nginx:1.29-alpine

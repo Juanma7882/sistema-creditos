@@ -17,7 +17,7 @@
 - Backend (`backend/`): Spring Boot 3.5.16, Java 21, Maven Wrapper, Spring Data JPA, Flyway.
 - Base de datos: PostgreSQL (H2 en modo PostgreSQL solo en tests).
 - Tests: JUnit 5 + MockMvc → `cd backend && ./mvnw verify`.
-- Frontend (`frontend/`): Vite 8, React 19 + TS, Redux Toolkit, React Router 7, Zod 4, Tailwind 4 → `npm test`, `npm run build`, `npm run lint`. Dev: `API_URL=http://localhost:PUERTO npm run dev` (el 8080 local lo ocupa un Apache). Escena 3D (etapa 4) en `frontend/src/scene/`, con lazy.
+- Frontend (`frontend/`): Vite 8, React 19 + TS, Redux Toolkit, React Router 7, Zod 4, Tailwind 4 → gestor pnpm (versión fijada en `packageManager`): `pnpm test`, `pnpm build`, `pnpm lint`. Dev: `API_URL=http://localhost:PUERTO pnpm dev` (el 8080 local lo ocupa un Apache). Escena 3D (etapa 4) en `frontend/src/scene/`, con lazy.
 - Código, specs y README en español (decisión del usuario).
 
 ## Convenciones

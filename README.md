@@ -42,7 +42,7 @@ borra los datos).
 
 ```bash
 cd backend && ./mvnw verify     # 19 tests: cálculo de cuota + integración con MockMvc y H2
-cd frontend && npm ci && npm test   # 101 tests: formato, reducers, formulario, recorrido 3D, sala, oficina y detección
+cd frontend && pnpm install && pnpm test   # 101 tests: formato, reducers, formulario, recorrido 3D, sala, oficina y detección
 ```
 
 En Windows sin Git Bash: `mvnw.cmd verify`. No hace falta tener Maven instalado.
@@ -296,7 +296,7 @@ Valores verificados en los tests:
 - **Un solo puerto publicado.** nginx sirve el front y reenvía `/api` al backend:
   el navegador ve un solo origen, así que no hace falta configurar CORS.
 - **Builds de varias etapas.** Se compila con JDK y Node, y se ejecuta con JRE y
-  nginx. Primero se copian `pom.xml` y `package-lock.json`, así Docker reutiliza la
+  nginx. Primero se copian `pom.xml` y `pnpm-lock.yaml`, así Docker reutiliza la
   capa de dependencias si solo cambió el código.
 - **Healthcheck de PostgreSQL.** El backend arranca cuando la base acepta conexiones,
   y así Flyway no falla al iniciar.
@@ -320,8 +320,9 @@ Valores verificados en los tests:
 # Backend: necesita un PostgreSQL. La conexión se configura con DB_URL, DB_USER y DB_PASSWORD.
 cd backend && ./mvnw spring-boot:run
 
-# Frontend: Vite reenvía /api a API_URL (por defecto http://localhost:8080).
-cd frontend && npm ci && npm run dev
+# Frontend (pnpm; con `corepack enable` se usa la versión fijada en package.json).
+# Vite reenvía /api a API_URL (por defecto http://localhost:8080).
+cd frontend && pnpm install && pnpm dev
 ```
 
 ## Estructura del repo

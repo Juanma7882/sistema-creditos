@@ -62,15 +62,23 @@ services:
     environment:
       API_URL: http://backend:8080
       VITE_POLLING: "1"
+      # Sin terminal: que corepack baje pnpm sin preguntar y que pnpm reemplace un node_modules
+      # viejo (por ejemplo, el que armaba npm) sin pedir confirmación.
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+      CI: "true"
     volumes:
       - ./frontend:/app
       # node_modules propio del contenedor (Linux): los binarios del de Windows no sirven acá.
       - frontend-dev-modules:/app/node_modules
-    # Reinstala dependencias solo si cambió package-lock.json desde la última vez.
+      # Caché de paquetes de pnpm. Sin esto, pnpm la crea en /app/.pnpm-store, o sea dentro
+      # de la carpeta del repo, porque node_modules está en otro volumen.
+      - frontend-dev-pnpm-store:/pnpm-store
+    # Reinstala dependencias solo si cambió pnpm-lock.yaml desde la última vez.
     command: >
-      sh -c "sha1sum package-lock.json > /tmp/lock.sha &&
-      (cmp -s /tmp/lock.sha node_modules/.lock.sha || (npm ci && cp /tmp/lock.sha node_modules/.lock.sha)) &&
-      npm run dev -- --host 0.0.0.0 --port 5173"
+      sh -c "corepack enable &&
+      sha1sum pnpm-lock.yaml > /tmp/lock.sha &&
+      (cmp -s /tmp/lock.sha node_modules/.lock.sha || (pnpm install --frozen-lockfile --store-dir /pnpm-store && cp /tmp/lock.sha node_modules/.lock.sha)) &&
+      pnpm run dev --host 0.0.0.0 --port 5173"
     ports:
       - "${DEV_PORT:-5173}:5173"
     depends_on:
@@ -79,3 +87,4 @@ services:
 volumes:
   datos-db:
   frontend-dev-modules:
+  frontend-dev-pnpm-store:
