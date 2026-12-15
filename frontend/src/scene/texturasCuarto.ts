@@ -3,8 +3,8 @@ import { crearLienzo, nuevaTextura } from './texturas'
 // Texturas del cuarto, dibujadas con canvas 2D a partir de la imagen de referencia.
 // Las que imitan pintura en la pared se dibujan chicas y con "pixelado" para el look retro.
 
-const LAVANDA = '#ede9fe'
-const LILA = '#c4b5fd'
+const LAVANDA = '#e0ecff'
+const LILA = '#93c5fd'
 const FUENTE_PIXEL = '"Courier New", monospace'
 
 function estrella(ctx: CanvasRenderingContext2D, x: number, y: number, tam: number) {
@@ -33,7 +33,7 @@ function corazonPixel(ctx: CanvasRenderingContext2D, x: number, y: number, celda
   })
 }
 
-/** Mural sobre el monitor: luna, estrellas, nubes, "PLAY. FOCUS. WIN. REPEAT.", corazón y frase. */
+/** Mural sobre el monitor: luna, estrellas, nubes, "pensar. CREAR. probar. repetir." y corazón. */
 export function crearTexturaMural() {
   const { canvas, ctx } = crearLienzo(312, 210)
   ctx.fillStyle = LAVANDA
@@ -63,16 +63,11 @@ export function crearTexturaMural() {
 
   ctx.font = `bold 25px ${FUENTE_PIXEL}`
   ctx.textBaseline = 'top'
-  ;['PLAY.', 'FOCUS.', 'WIN.', 'REPEAT.'].forEach((palabra, i) => {
+  ;['pensar.', 'CREAR.', 'probar.', 'repetir.'].forEach((palabra, i) => {
     ctx.fillText(palabra, 184, 14 + i * 32)
   })
 
   corazonPixel(ctx, 140, 100, 4)
-
-  ctx.fillRect(110, 168, 180, 1)
-  ctx.font = `bold 10px ${FUENTE_PIXEL}`
-  ctx.fillText('one more level.', 186, 174)
-  ctx.fillText('one step closer.', 186, 187)
 
   return nuevaTextura(canvas, true)
 }
@@ -80,13 +75,13 @@ export function crearTexturaMural() {
 /** Cuadro oscuro "LEVEL UP" con una flecha hacia arriba. */
 export function crearTexturaLevelUp() {
   const { canvas, ctx } = crearLienzo(200, 250)
-  ctx.fillStyle = '#120a26'
+  ctx.fillStyle = '#0a1430'
   ctx.fillRect(0, 0, 200, 250)
-  ctx.strokeStyle = '#a78bfa'
+  ctx.strokeStyle = '#60a5fa'
   ctx.lineWidth = 4
   ctx.strokeRect(8, 8, 184, 234)
 
-  ctx.fillStyle = '#f0abfc'
+  ctx.fillStyle = '#93c5fd'
   ctx.beginPath()
   ctx.moveTo(100, 30)
   ctx.lineTo(140, 80)
@@ -146,7 +141,7 @@ export function crearTexturaNota(lineas: string[], fondo: string) {
   ctx.fillRect(0, 0, 96, 96)
   ctx.fillStyle = 'rgba(0,0,0,0.12)'
   ctx.fillRect(0, 0, 96, 12)
-  ctx.fillStyle = '#3b1d6e'
+  ctx.fillStyle = '#1e3a7a'
   ctx.textAlign = 'center'
   ctx.font = 'bold 19px "Comic Sans MS", "Segoe Print", cursive'
   lineas.forEach((linea, i) => ctx.fillText(linea, 48, 46 + i * 24))
@@ -156,11 +151,11 @@ export function crearTexturaNota(lineas: string[], fondo: string) {
 /** Polaroid: marco blanco con una "foto" de cielo violeta, luna o corazón. */
 export function crearTexturaPolaroid(tono: number, motivo: 'luna' | 'corazon' | 'estrellas') {
   const { canvas, ctx } = crearLienzo(80, 96)
-  ctx.fillStyle = '#f5f3ff'
+  ctx.fillStyle = '#eff6ff'
   ctx.fillRect(0, 0, 80, 96)
   const cielo = ctx.createLinearGradient(0, 6, 0, 74)
   cielo.addColorStop(0, `hsl(${tono} 60% 22%)`)
-  cielo.addColorStop(1, `hsl(${tono + 30} 70% 55%)`)
+  cielo.addColorStop(1, `hsl(${tono + 15} 70% 55%)`)
   ctx.fillStyle = cielo
   ctx.fillRect(6, 6, 68, 68)
 
@@ -187,9 +182,9 @@ export function crearTexturaPolaroidVideo(urlImagen: string, epigrafe: string) {
   const textura = nuevaTextura(canvas)
 
   function dibujar(imagen?: HTMLImageElement) {
-    ctx.fillStyle = '#f5f3ff'
+    ctx.fillStyle = '#eff6ff'
     ctx.fillRect(0, 0, 200, 240)
-    ctx.fillStyle = '#1e1033'
+    ctx.fillStyle = '#0f1a36'
     ctx.fillRect(15, 15, 170, 170)
     if (imagen) {
       // Recorte "cover": el lado corto de la imagen ocupa todo el cuadro.
@@ -199,7 +194,7 @@ export function crearTexturaPolaroidVideo(urlImagen: string, epigrafe: string) {
       ctx.drawImage(imagen, sx, sy, lado, lado, 15, 15, 170, 170)
     }
     // Botón de play en la esquina, para no tapar el título de la miniatura
-    ctx.fillStyle = 'rgba(124, 58, 237, 0.9)'
+    ctx.fillStyle = 'rgba(37, 99, 235, 0.9)'
     ctx.beginPath()
     ctx.arc(160, 160, 17, 0, Math.PI * 2)
     ctx.fill()
@@ -211,7 +206,7 @@ export function crearTexturaPolaroidVideo(urlImagen: string, epigrafe: string) {
     ctx.closePath()
     ctx.fill()
 
-    ctx.fillStyle = '#4c1d95'
+    ctx.fillStyle = '#1e40af'
     ctx.font = `bold 20px ${FUENTE_PIXEL}`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
@@ -226,26 +221,26 @@ export function crearTexturaPolaroidVideo(urlImagen: string, epigrafe: string) {
   return textura
 }
 
-/** Alfombrita del mouse con "FOCUS >> WIN". */
+/** Alfombrita del mouse con "FOCUS = WIN". */
 export function crearTexturaAlfombra() {
   const { canvas, ctx } = crearLienzo(512, 154)
-  ctx.fillStyle = '#160d2c'
+  ctx.fillStyle = '#0b1330'
   ctx.fillRect(0, 0, 512, 154)
-  ctx.strokeStyle = '#7c3aed'
+  ctx.strokeStyle = '#2563eb'
   ctx.lineWidth = 4
   ctx.strokeRect(6, 6, 500, 142)
   ctx.fillStyle = LILA
   ctx.textAlign = 'right'
   ctx.textBaseline = 'bottom'
   ctx.font = `bold 34px ${FUENTE_PIXEL}`
-  ctx.fillText('FOCUS >> WIN', 490, 140)
+  ctx.fillText('FOCUS = WIN', 490, 140)
   return nuevaTextura(canvas)
 }
 
 /** Carita del soporte de los auriculares: ojos grandes, boca chiquita y cachetes. */
 export function crearTexturaCarita() {
   const { canvas, ctx } = crearLienzo(64, 64)
-  ctx.fillStyle = '#16101f'
+  ctx.fillStyle = '#0f1522'
   ctx.fillRect(0, 0, 64, 64)
   ctx.fillStyle = '#ffffff'
   for (const x of [22, 42]) {

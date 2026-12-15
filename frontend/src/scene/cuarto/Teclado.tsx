@@ -14,7 +14,7 @@ const color = new Color()
 /**
  * Las 56 teclas son UNA sola malla instanciada (InstancedMesh): la GPU dibuja la misma
  * geometría 56 veces en una sola llamada, en vez de 56 mallas separadas.
- * La luz es una onda violeta que recorre el teclado de izquierda a derecha (como en la referencia).
+ * La luz es una onda azul que recorre el teclado de izquierda a derecha (como en la referencia).
  */
 export function Teclado() {
   const teclas = useRef<InstancedMesh>(null)
@@ -29,7 +29,7 @@ export function Teclado() {
         ayudante.updateMatrix()
         malla.setMatrixAt(fila * COLUMNAS + col, ayudante.matrix)
         // Color inicial: así el material ya se compila sabiendo que cada tecla tiene su color.
-        malla.setColorAt(fila * COLUMNAS + col, color.set('#8b5cf6'))
+        malla.setColorAt(fila * COLUMNAS + col, color.set('#3b82f6'))
       }
     }
     malla.instanceMatrix.needsUpdate = true
@@ -41,9 +41,9 @@ export function Teclado() {
     if (!malla) return
     for (let fila = 0; fila < FILAS; fila++) {
       for (let col = 0; col < COLUMNAS; col++) {
-        // Onda entre 0 y 1 que avanza por columnas: mueve el tono entre violeta y lila, y el brillo.
+        // Onda entre 0 y 1 que avanza por columnas: mueve el tono entre azul y celeste, y el brillo.
         const onda = (Math.sin(col * 0.6 - clock.elapsedTime * 2) + 1) / 2
-        color.setHSL(0.72 + onda * 0.1, 0.9, 0.5 + onda * 0.15).multiplyScalar(1.2 + onda * 0.8)
+        color.setHSL(0.62 - onda * 0.07, 0.9, 0.5 + onda * 0.15).multiplyScalar(1.2 + onda * 0.8)
         malla.setColorAt(fila * COLUMNAS + col, color)
       }
     }
@@ -54,7 +54,7 @@ export function Teclado() {
     <group position={[0, ALTO_ESCRITORIO, 0.22]}>
       <mesh position={[0, 0.01, 0]}>
         <boxGeometry args={[0.62, 0.02, 0.2]} />
-        <meshStandardMaterial color="#0f0a1f" roughness={0.4} />
+        <meshStandardMaterial color="#070b17" roughness={0.4} />
       </mesh>
       <instancedMesh ref={teclas} args={[undefined, undefined, COLUMNAS * FILAS]} position={[0, 0.028, 0]}>
         <boxGeometry args={[TECLA, 0.014, TECLA]} />

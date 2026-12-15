@@ -16,13 +16,13 @@ export function Escritorio() {
     <group>
       <mesh position={[0, ALTO_ESCRITORIO - GROSOR / 2, 0]}>
         <boxGeometry args={[ANCHO, GROSOR, PROFUNDIDAD]} />
-        <meshStandardMaterial color="#2a1b4a" roughness={0.5} metalness={0.2} />
+        <meshStandardMaterial color="#1a2a4a" roughness={0.5} metalness={0.2} />
       </mesh>
 
       {PATAS.map(([x, z]) => (
         <mesh key={`${x},${z}`} position={[x, (ALTO_ESCRITORIO - GROSOR) / 2, z]}>
           <boxGeometry args={[0.06, ALTO_ESCRITORIO - GROSOR, 0.06]} />
-          <meshStandardMaterial color="#120a24" />
+          <meshStandardMaterial color="#0a1224" />
         </mesh>
       ))}
     </group>

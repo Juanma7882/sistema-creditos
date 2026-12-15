@@ -59,18 +59,18 @@ interface Ventana {
   color: string
 }
 
-const COLORES_VENTANA = ['#f5d0a9', '#fde68a', '#ddd6fe', '#c4b5fd']
-const APAGADA = '#1a1033'
+const COLORES_VENTANA = ['#f5d0a9', '#fde68a', '#dbeafe', '#93c5fd']
+const APAGADA = '#101a36'
 
 function dibujarCielo(ctx: CanvasRenderingContext2D, ancho: number, alto: number) {
   const cielo = ctx.createLinearGradient(0, 0, 0, alto)
-  cielo.addColorStop(0, '#120a2e')
-  cielo.addColorStop(0.75, '#3b2470')
-  cielo.addColorStop(1, '#6d4bb0')
+  cielo.addColorStop(0, '#0a1430')
+  cielo.addColorStop(0.75, '#1e3a7a')
+  cielo.addColorStop(1, '#3b6fd0')
   ctx.fillStyle = cielo
   ctx.fillRect(0, 0, ancho, alto)
 
-  ctx.fillStyle = '#e9e4ff'
+  ctx.fillStyle = '#e0ecff'
   for (let i = 0; i < 40; i++) {
     ctx.fillRect(Math.random() * ancho, Math.random() * alto * 0.5, 2, 2)
   }
@@ -82,7 +82,7 @@ function dibujarLuna(ctx: CanvasRenderingContext2D, x: number, y: number, radio:
   const lado = radio * 4
   const luna = crearLienzo(lado, lado)
   const centro = lado / 2
-  luna.ctx.fillStyle = '#fdf4ff'
+  luna.ctx.fillStyle = '#f0f7ff'
   luna.ctx.beginPath()
   luna.ctx.arc(centro, centro, radio, 0, Math.PI * 2)
   luna.ctx.fill()
@@ -92,7 +92,7 @@ function dibujarLuna(ctx: CanvasRenderingContext2D, x: number, y: number, radio:
   luna.ctx.fill()
   // El resplandor se aplica al pegarla: así sigue la forma de la medialuna.
   ctx.save()
-  ctx.shadowColor = '#e9d5ff'
+  ctx.shadowColor = '#bfdbfe'
   ctx.shadowBlur = radio
   ctx.drawImage(luna.canvas, x - centro, y - centro)
   ctx.restore()
@@ -103,7 +103,7 @@ function dibujarPostes(ctx: CanvasRenderingContext2D, ancho: number, alto: numbe
   const postes = [ancho * 0.14, ancho * 0.36, ancho * 0.62]
   const base = alto
   const tope = alto * 0.42
-  ctx.strokeStyle = '#0b0618'
+  ctx.strokeStyle = '#050a18'
   ctx.lineWidth = 4
   for (const x of postes) {
     ctx.beginPath()
@@ -138,7 +138,7 @@ export function crearTexturaCiudad(ancho = 1024, alto = 576) {
   while (x < ancho) {
     const anchoEdificio = 50 + Math.random() * 70
     const altura = alto * (0.15 + Math.random() * 0.2 + (x / ancho) * 0.35)
-    ctx.fillStyle = '#140c2a'
+    ctx.fillStyle = '#0c1530'
     ctx.fillRect(x, alto - altura, anchoEdificio, altura)
 
     for (let vy = alto - altura + 12; vy < alto - 14; vy += 20) {

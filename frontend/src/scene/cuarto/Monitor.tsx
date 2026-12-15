@@ -56,7 +56,7 @@ export function Monitor({ progreso }: { progreso: RefObject<number> }) {
       {/* Marco */}
       <mesh position={[0, 0, -0.025]}>
         <boxGeometry args={[PANTALLA.ancho + 0.06, PANTALLA.alto + 0.06, 0.04]} />
-        <meshStandardMaterial color="#0b0618" roughness={0.3} metalness={0.4} />
+        <meshStandardMaterial color="#050a18" roughness={0.3} metalness={0.4} />
       </mesh>
 
       {/* Pantalla con la ciudad. Color > 1 para que las ventanas encendidas brillen con el bloom. */}
@@ -68,11 +68,11 @@ export function Monitor({ progreso }: { progreso: RefObject<number> }) {
       {/* Pie */}
       <mesh position={[0, -(y - ALTO_ESCRITORIO) / 2 - 0.1, -0.06]}>
         <boxGeometry args={[0.06, y - ALTO_ESCRITORIO - 0.2, 0.04]} />
-        <meshStandardMaterial color="#120a24" />
+        <meshStandardMaterial color="#0a1224" />
       </mesh>
       <mesh position={[0, ALTO_ESCRITORIO - y + 0.006, -0.06]}>
         <boxGeometry args={[0.36, 0.012, 0.2]} />
-        <meshStandardMaterial color="#120a24" />
+        <meshStandardMaterial color="#0a1224" />
       </mesh>
 
       <Html transform position={[0, 0, 0.002]} distanceFactor={FACTOR_DISTANCIA} pointerEvents="none">

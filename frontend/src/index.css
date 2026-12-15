@@ -1,15 +1,15 @@
 @import 'tailwindcss';
 
-/* Paleta violeta oscura: nombres propios para no repetir códigos de color en cada componente. */
+/* Paleta azul noche (sale del azul del corazón de la intro): nombres propios para no repetir códigos de color en cada componente. */
 @theme {
-  --color-fondo: #0f0a1f;
-  --color-superficie: #1a1230;
-  --color-superficie-alta: #241a42;
-  --color-borde: #3b2d66;
-  --color-texto: #ede9fe;
-  --color-texto-suave: #a79bc9;
-  --color-acento: #8b5cf6;
-  --color-acento-fuerte: #a78bfa;
+  --color-fondo: #070b17;
+  --color-superficie: #0e1628;
+  --color-superficie-alta: #16213a;
+  --color-borde: #26385e;
+  --color-texto: #e6efff;
+  --color-texto-suave: #93a7c9;
+  --color-acento: #2563eb;
+  --color-acento-fuerte: #3b82f6;
   --color-peligro: #f87171;
   --color-exito: #4ade80;
   --color-aviso: #fbbf24;
@@ -22,18 +22,6 @@ html {
 body {
   @apply bg-fondo text-texto antialiased;
   font-family: ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
-}
-
-/* Fundido del loader con el nombre. */
-@keyframes aparecer {
-  from {
-    opacity: 0;
-    filter: blur(6px);
-  }
-  to {
-    opacity: 1;
-    filter: blur(0);
-  }
 }
 
 /* Barras de desplazamiento con la paleta. Va en `*` y no en html porque scrollbar-color se hereda
@@ -65,7 +53,7 @@ body {
 
 /* Fondo detrás del <dialog> de confirmación. */
 dialog::backdrop {
-  background: rgb(15 10 31 / 0.75);
+  background: rgb(7 11 23 / 0.75);
   backdrop-filter: blur(2px);
 }
 
@@ -84,8 +72,8 @@ dialog::backdrop {
   --color-borde: #c9b48a;
   --color-texto: #33281a;
   --color-texto-suave: #75623f;
-  --color-acento: #6d28d9;
-  --color-acento-fuerte: #5b21b6;
+  --color-acento: #1d4ed8;
+  --color-acento-fuerte: #1e40af;
   --color-peligro: #b42318;
   color-scheme: light;
   width: min(42rem, calc(100vw - 2rem));
@@ -273,5 +261,17 @@ dialog::backdrop {
 @media (prefers-reduced-motion: reduce) {
   .saludo-trazo {
     animation-delay: 0s;
+  }
+}
+
+/* Latido del corazón de la intro. */
+@keyframes latido {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  20% {
+    transform: scale(1.18);
   }
 }

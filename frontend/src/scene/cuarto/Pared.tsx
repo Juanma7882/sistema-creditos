@@ -15,12 +15,12 @@ import { useParpadeoNeon } from '../useParpadeoNeon'
 // de la pared para que no "pelee" con ella al dibujarse (z-fighting).
 const Z = -1.49
 
-const VIOLETA_NEON = new Color(2.2, 0.9, 3.2)
+const AZUL_NEON = new Color(0.5, 1.3, 3.2)
 
 // Multiplicar el color de una textura por algo > 1 hace que solo lo claro supere 1 y brille con el bloom;
 // el fondo oscuro sigue oscuro.
-const BRILLO_PINTURA: [number, number, number] = [1.15, 1.1, 1.3]
-const BRILLO_CUADRO: [number, number, number] = [1.4, 1.35, 1.5]
+const BRILLO_PINTURA: [number, number, number] = [1.1, 1.15, 1.3]
+const BRILLO_CUADRO: [number, number, number] = [1.35, 1.4, 1.5]
 
 function Mural() {
   const textura = useMemo(() => crearTexturaMural(), [])
@@ -44,7 +44,7 @@ function CuadroLevelUp() {
 
 function JoystickNeon() {
   const textura = useMemo(() => crearTexturaJoystickNeon(), [])
-  const material = useParpadeoNeon(VIOLETA_NEON, 0.3)
+  const material = useParpadeoNeon(AZUL_NEON, 0.3)
   return (
     <mesh position={[1.75, 1.85, Z + 0.02]}>
       <planeGeometry args={[0.62, 0.44]} />
@@ -55,7 +55,7 @@ function JoystickNeon() {
 
 const NOTAS = [
   { lineas: ["don't", 'stop now'], fondo: '#f9a8d4', posicion: [1.57, 1.4, Z + 0.01], giro: 0.08 },
-  { lineas: ['you got', 'this'], fondo: '#c4b5fd', posicion: [1.93, 1.38, Z + 0.01], giro: -0.06 },
+  { lineas: ['you got', 'this'], fondo: '#93c5fd', posicion: [1.93, 1.38, Z + 0.01], giro: -0.06 },
 ] as const
 
 function Notas() {
@@ -70,9 +70,9 @@ function Notas() {
 
 // Grilla de alambre con polaroids colgadas, a la izquierda del mural.
 const POLAROIDS = [
-  { tono: 270, motivo: 'luna', posicion: [-1.95, 2.35], giro: 0.1 },
-  { tono: 300, motivo: 'corazon', posicion: [-1.6, 2.4], giro: -0.07 },
-  { tono: 250, motivo: 'estrellas', posicion: [-1.92, 1.88], giro: -0.05 },
+  { tono: 215, motivo: 'luna', posicion: [-1.95, 2.35], giro: 0.1 },
+  { tono: 200, motivo: 'corazon', posicion: [-1.6, 2.4], giro: -0.07 },
+  { tono: 225, motivo: 'estrellas', posicion: [-1.92, 1.88], giro: -0.05 },
 ] as const
 
 // La cuarta polaroid es la miniatura del video del usuario sobre patrones de diseño; al tocarla

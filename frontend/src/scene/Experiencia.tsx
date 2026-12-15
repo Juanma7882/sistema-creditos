@@ -1,7 +1,7 @@
 import { Canvas } from '@react-three/fiber'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { NOMBRE } from '../inicio/LoaderNombre'
+import { NOMBRE } from '../inicio/marca'
 import { Escena } from './Escena'
 import { SaludoEscrito } from '../shared/SaludoEscrito'
 import { LLEGADA_ARBOL, TRAMO_MONITOR } from './recorrido'

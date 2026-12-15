@@ -257,7 +257,7 @@ export default function SalaJuego({ inicio = SALA.salon.inicio }: Props) {
             onClick={() => canvas.current?.focus({ preventScroll: true })}
             className="absolute inset-0 flex items-center justify-center bg-black/45"
           >
-            <span className="rounded-lg border-2 border-white/80 bg-[#140f26]/90 px-4 py-2 font-mono text-sm text-white shadow-lg">
+            <span className="rounded-lg border-2 border-white/80 bg-[#0b1426]/90 px-4 py-2 font-mono text-sm text-white shadow-lg">
               Hacé clic en el juego para seguir moviéndote
             </span>
           </button>
@@ -267,7 +267,7 @@ export default function SalaJuego({ inicio = SALA.salon.inicio }: Props) {
         </p>
         <div
           aria-live="polite"
-          className="absolute inset-x-3 bottom-3 rounded-lg border-2 border-white/80 bg-[#140f26]/90 px-4 py-2 font-mono text-sm text-white shadow-lg"
+          className="absolute inset-x-3 bottom-3 rounded-lg border-2 border-white/80 bg-[#0b1426]/90 px-4 py-2 font-mono text-sm text-white shadow-lg"
         >
           <AvisoSala
             cercano={cercano}

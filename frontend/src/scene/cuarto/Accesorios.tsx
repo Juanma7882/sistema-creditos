@@ -8,8 +8,8 @@ import { ALTO_ESCRITORIO } from './medidas'
 
 // Objetos chicos sobre el escritorio, armados con geometrías básicas.
 
-const LILA_NEON = new Color(1.3, 0.9, 1.7)
-const VIOLETA_LUZ = new Color(1.8, 0.7, 3)
+const CELESTE_NEON = new Color(0.9, 1.3, 1.9)
+const AZUL_LUZ = new Color(0.6, 1.4, 3.2)
 
 /** Cartel "GAME ON" iluminado, apoyado sobre el escritorio a la izquierda del monitor. */
 function GameOn() {
@@ -17,13 +17,13 @@ function GameOn() {
     () => crearTexturaTexto('GAME ON', { fuente: 'bold {alto}px "Trebuchet MS", sans-serif' }),
     [],
   )
-  const texto = useParpadeoNeon(LILA_NEON, 0.15)
+  const texto = useParpadeoNeon(CELESTE_NEON, 0.15)
   const ancho = 0.42
 
   return (
     <group position={[-0.92, ALTO_ESCRITORIO, -0.25]} rotation-y={0.25}>
       <RoundedBox args={[ancho + 0.06, ancho / aspecto + 0.06, 0.05]} radius={0.015} position={[0, 0.1, 0]}>
-        <meshStandardMaterial color="#1a1030" roughness={0.4} />
+        <meshStandardMaterial color="#0b1330" roughness={0.4} />
       </RoundedBox>
       <mesh position={[0, 0.1, 0.027]}>
         <planeGeometry args={[ancho, ancho / aspecto]} />
@@ -44,7 +44,7 @@ function Planta() {
     <group position={[1.02, ALTO_ESCRITORIO, -0.32]}>
       <mesh position={[0, 0.06, 0]}>
         <cylinderGeometry args={[0.07, 0.055, 0.12, 24]} />
-        <meshStandardMaterial color="#ede9fe" roughness={0.6} />
+        <meshStandardMaterial color="#e0ecff" roughness={0.6} />
       </mesh>
       {HOJAS.map(({ angulo, inclinacion, alto }) => (
         <group key={angulo} position={[0, 0.12, 0]} rotation={[0, angulo, inclinacion]}>
@@ -58,10 +58,10 @@ function Planta() {
   )
 }
 
-/** Alfombrita con "FOCUS >> WIN" y un mouse con luz violeta. */
+/** Alfombrita con "FOCUS = WIN" y un mouse con luz violeta. */
 function MouseYAlfombra() {
   const textura = useMemo(() => crearTexturaAlfombra(), [])
-  const luz = useParpadeoNeon(VIOLETA_LUZ, 0)
+  const luz = useParpadeoNeon(AZUL_LUZ, 0)
 
   return (
     <group position={[0.2, ALTO_ESCRITORIO, 0.22]}>
@@ -72,7 +72,7 @@ function MouseYAlfombra() {
       <group position={[0.58, 0.018, 0.02]}>
         <mesh scale={[0.032, 0.018, 0.055]}>
           <sphereGeometry args={[1, 24, 16]} />
-          <meshStandardMaterial color="#120a24" roughness={0.3} />
+          <meshStandardMaterial color="#0a1224" roughness={0.3} />
         </mesh>
         <mesh position={[0, 0.012, -0.02]}>
           <boxGeometry args={[0.006, 0.006, 0.03]} />

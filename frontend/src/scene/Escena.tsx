@@ -4,7 +4,6 @@ import { Bloom, EffectComposer } from '@react-three/postprocessing'
 import { useState, type RefObject } from 'react'
 import { Accesorios } from './cuarto/Accesorios'
 import { Auriculares } from './cuarto/Auriculares'
-import { Control } from './cuarto/Control'
 import { Cuarto } from './cuarto/Cuarto'
 import { Escritorio } from './cuarto/Escritorio'
 import { Monitor } from './cuarto/Monitor'
@@ -27,12 +26,12 @@ export function Escena({ progreso }: { progreso: RefObject<number> }) {
         }}
       />
 
-      <color attach="background" args={['#0b0618']} />
-      <ambientLight intensity={0.35} color="#a78bfa" />
-      <pointLight position={[0, 2.6, 1.2]} intensity={8} color="#c4b5fd" distance={8} />
+      <color attach="background" args={['#050a18']} />
+      <ambientLight intensity={0.35} color="#60a5fa" />
+      <pointLight position={[0, 2.6, 1.2]} intensity={8} color="#93c5fd" distance={8} />
       <pointLight position={[-2, 1.5, 1]} intensity={3} color="#f0abfc" distance={6} />
       {/* Luz violeta detrás del monitor: tiñe la pared como el resplandor de la referencia. */}
-      <pointLight position={[0, 1.3, -1.2]} intensity={3} color="#a855f7" distance={3} />
+      <pointLight position={[0, 1.3, -1.2]} intensity={3} color="#3b82f6" distance={3} />
 
       <RigCamara progreso={progreso} />
 
@@ -41,7 +40,6 @@ export function Escena({ progreso }: { progreso: RefObject<number> }) {
       <Monitor progreso={progreso} />
       <Teclado />
       <Auriculares />
-      <Control />
       <Accesorios />
       <Pared />
       <Arbol progreso={progreso} />
