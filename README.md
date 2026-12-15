@@ -6,6 +6,8 @@ editar solo las pendientes y borrar con confirmación.
 
 Proyecto personal, hecho por mi cuenta. Todos los datos de ejemplo son ficticios.
 
+**Juan Fernández** · [Portfolio](https://juan-fernandez-portfolio-beta.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/dev-juan-fernandez) · [GitHub](https://github.com/Juanma7882)
+
 ---
 
 ## Levantarlo
@@ -42,7 +44,7 @@ borra los datos).
 
 ```bash
 cd backend && ./mvnw verify     # 19 tests: cálculo de cuota + integración con MockMvc y H2
-cd frontend && pnpm install && pnpm test   # 101 tests: formato, reducers, formulario, recorrido 3D, sala, oficina y detección
+cd frontend && pnpm install && pnpm test   # 109 tests: formato, reducers, formulario, recorrido 3D, sala, oficina y detección
 ```
 
 En Windows sin Git Bash: `mvnw.cmd verify`. No hace falta tener Maven instalado.

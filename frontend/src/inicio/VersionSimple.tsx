@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { EnlacesContacto } from '../shared/EnlacesContacto'
 import { SaludoEscrito } from '../shared/SaludoEscrito'
 import { NOMBRE } from './marca'
 
@@ -25,6 +26,8 @@ export function VersionSimple() {
       >
         Entrar a la app
       </Link>
+
+      <EnlacesContacto />
 
       <SaludoEscrito className="w-full max-w-md" />
     </main>

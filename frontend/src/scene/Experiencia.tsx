@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { NOMBRE } from '../inicio/marca'
 import { Escena } from './Escena'
+import { EnlacesContacto } from '../shared/EnlacesContacto'
 import { SaludoEscrito } from '../shared/SaludoEscrito'
 import { LLEGADA_ARBOL, TRAMO_MONITOR } from './recorrido'
 
@@ -73,6 +74,9 @@ export default function Experiencia({ onLista }: { onLista: () => void }) {
       >
         {seccion === 'final' ? 'Ir a la app →' : 'Saltar intro'}
       </Link>
+
+      {/* Al final del recorrido: Portfolio, LinkedIn y GitHub, encima de la leyenda. */}
+      {seccion === 'final' && <EnlacesContacto className="pointer-events-none fixed inset-x-0 bottom-14 z-30 px-4" />}
 
       {LEYENDAS[seccion] && (
         <p className="pointer-events-none fixed inset-x-0 bottom-6 z-30 text-center text-sm text-texto-suave">
