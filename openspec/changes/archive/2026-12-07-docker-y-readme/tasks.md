@@ -8,4 +8,3 @@
 ## 2. Documentación
 
 - [x] 2.1 README.md en español
-- [x] 2.2 docs/guion-video.md

@@ -1,8 +1,8 @@
 ## Por qué
 
-Mini feature full stack de solicitudes de crédito, parecida a la consigna de la
-semana 4 de Kala.init. Esta primera etapa es el backend: la API REST, la base de
-datos y los tests. El frontend, Docker y la capa 3D van en cambios aparte.
+Mini feature full stack de solicitudes de crédito. Esta primera etapa es el
+backend: la API REST, la base de datos y los tests. El frontend, Docker y la capa
+3D van en cambios aparte.
 
 ## Qué cambia
 

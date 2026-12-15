@@ -4,8 +4,7 @@ Pantalla, endpoint y base de datos para cargar solicitudes de crédito, calcular
 cuota con sistema francés y gestionarlas: crear, listar con filtro por estado,
 editar solo las pendientes y borrar con confirmación.
 
-Hecha por mi cuenta durante la selección de Kala.init, siguiendo una consigna
-parecida a la de la semana 4 del programa. Todos los datos de ejemplo son ficticios.
+Proyecto personal, hecho por mi cuenta. Todos los datos de ejemplo son ficticios.
 
 ---
 
@@ -331,7 +330,6 @@ cd frontend && npm ci && npm run dev
 backend/     API Spring Boot
 frontend/    React + Vite (capa 3D en frontend/src/scene/, sala en frontend/src/sala/)
 openspec/    especificaciones de cada etapa, escritas antes de programar
-docs/        guion del video
 ```
 
 ## Uso de IA
