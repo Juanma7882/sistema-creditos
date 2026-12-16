@@ -16,4 +16,7 @@ spring:
     enabled: true
 
 server:
-  port: 8080
+  # Render (y otras plataformas) dicen en qué puerto escuchar con PORT; en local queda 8080.
+  port: ${PORT:8080}
+  # Detrás de un proxy (Vercel → Render) usa X-Forwarded-*: así el Location del 201 lleva el host público.
+  forward-headers-strategy: framework

@@ -1,0 +1,23 @@
+# Backend publicado en Render (Blueprint). En Render: New → Blueprint → este repo.
+# Usa el mismo Dockerfile que Docker Compose. La base es PostgreSQL en Neon.
+# Las credenciales NO van acá: Render las pide al crear el Blueprint (sync: false)
+# y quedan solo en su panel.
+services:
+  - type: web
+    name: banco-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    # Misma zona que la base de Neon (AWS us-east-2, Ohio) para que las consultas no crucen el continente.
+    region: ohio
+    healthCheckPath: /api/solicitudes
+    envVars:
+      # jdbc:postgresql://<host-de-neon>/<base>?sslmode=require (conexión directa, sin "-pooler")
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false

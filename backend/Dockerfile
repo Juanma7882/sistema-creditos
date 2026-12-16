@@ -23,4 +23,6 @@ USER app
 COPY --from=build /app/target/solicitudes-credito-0.0.1-SNAPSHOT.jar app.jar
 
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# El heap se calcula sobre la memoria del contenedor (512 MB en el plan gratis de Render) y deja
+# un cuarto libre para el resto de la JVM. En local no cambia nada.
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
