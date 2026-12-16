@@ -12,6 +12,18 @@ Proyecto personal, hecho por mi cuenta. Todos los datos de ejemplo son ficticios
 
 [![Ver la demo en YouTube](docs/img/portada-video.jpg)](https://youtu.be/xz7ndq8WivM)
 
+## Publicado en
+
+**https://sistema-creditos-beta.vercel.app**
+
+- Frontend en Vercel. Vercel reenvía `/api/*` al backend, igual que nginx en local: el
+  navegador ve un solo origen y no hace falta CORS (`frontend/vercel.json`).
+- Backend en Render, con el mismo `Dockerfile` (`render.yaml`), y PostgreSQL en Neon.
+- El backend usa el plan gratis de Render, que se duerme tras unos 15 minutos sin uso: **el
+  primer pedido puede tardar cerca de un minuto** o fallar. Si la lista no carga, reintentá
+  en unos segundos.
+- Es una demo abierta: cualquiera puede crear o borrar solicitudes. Los datos son ficticios.
+
 ---
 
 ## Levantarlo
