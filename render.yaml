@@ -10,8 +10,9 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     plan: free
-    # Misma zona que la base de Neon (AWS us-east-2, Ohio) para que las consultas no crucen el continente.
-    region: ohio
+    # La base de Neon está en São Paulo (aws-sa-east-1). Render no tiene región en Sudamérica:
+    # Virginia es la más cercana.
+    region: virginia
     healthCheckPath: /api/solicitudes
     envVars:
       # jdbc:postgresql://<host-de-neon>/<base>?sslmode=require (conexión directa, sin "-pooler")

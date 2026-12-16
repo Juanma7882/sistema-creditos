@@ -29,7 +29,7 @@ En local, nginx sirve el build de Vite y reenvía `/api/` al contenedor del back
 
 **6. Headers de proxy.** Detrás de Vercel y Render, Spring recibe `X-Forwarded-*`. Con `server.forward-headers-strategy: framework` el header `Location` del 201 se arma con el host público y no con el interno de Render.
 
-**7. Base en Neon.** PostgreSQL gratis que no vence (la de Render se borra a los 30 días). `DB_URL` usa la conexión directa (no la `-pooler`), porque Flyway y el pool de Hikari se llevan mejor con sesiones normales, y termina en `?sslmode=require`.
+**7. Base en Neon.** PostgreSQL gratis que no vence (la de Render se borra a los 30 días). `DB_URL` usa la conexión directa (no la `-pooler`), porque Flyway y el pool de Hikari se llevan mejor con sesiones normales, y termina en `?sslmode=require`. El proyecto de Neon (`winter-lake-19930621`) está en São Paulo (`aws-sa-east-1`); Render no tiene región en Sudamérica, así que el backend va en Virginia, la más cercana.
 
 ## Risks / Trade-offs
 

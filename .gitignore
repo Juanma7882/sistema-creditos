@@ -22,3 +22,4 @@ Thumbs.db
 
 # Python (scripts de gráficos)
 __pycache__/
+.neon
