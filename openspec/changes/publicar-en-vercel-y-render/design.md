@@ -34,7 +34,7 @@ En local, nginx sirve el build de Vite y reenvía `/api/` al contenedor del back
 ## Risks / Trade-offs
 
 - [El backend se duerme tras ~15 min sin uso y Spring tarda en arrancar; el primer pedido puede pasar el tiempo máximo del rewrite de Vercel y fallar] → la app ya muestra un error ante fallas de la API; el README avisa la demora; reintentar funciona.
-- [La URL de Render se conoce recién al crear el servicio] → `vercel.json` se completa con esa URL antes del primer despliegue del frontend; si el nombre `banco-backend` está libre, la URL es `https://banco-backend.onrender.com`.
+- [La URL de Render se conoce recién al crear el servicio] → `vercel.json` se completa con esa URL antes del primer despliegue del frontend; el nombre `banco-backend` ya estaba tomado en Render, así que la URL quedó `https://banco-backend-rc05.onrender.com`.
 - [Neon gratis suspende la base sin uso] → se despierta sola en el primer pedido, en menos de un segundo.
 - [Cualquiera con la URL puede crear o borrar solicitudes] → los datos de ejemplo son ficticios (ya lo dice el README); es una demo, no hay login.
 
