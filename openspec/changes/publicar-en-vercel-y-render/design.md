@@ -21,7 +21,7 @@ En local, nginx sirve el build de Vite y reenvía `/api/` al contenedor del back
 
 **2. Fallback de rutas.** Un segundo rewrite manda cualquier otra ruta a `/index.html`. Vercel resuelve primero los archivos que existen, así que `/assets/*` y `favicon.svg` se sirven tal cual. Los `/assets/*` llevan `Cache-Control: public, max-age=31536000, immutable`, como en nginx.
 
-**3. Build en Vercel.** Proyecto con raíz `frontend/`, framework Vite, salida `dist`. pnpm con la versión de `packageManager`: se define `ENABLE_EXPERIMENTAL_COREPACK=1` en el proyecto para que Vercel use esa versión y no una propia.
+**3. Build en Vercel.** Proyecto con raíz `frontend/`, framework Vite, salida `dist`. La versión de pnpm se fija en `vercel.json` (`installCommand` y `buildCommand` con `npx pnpm@<versión de packageManager>`). Primero se probó `ENABLE_EXPERIMENTAL_COREPACK=1`, pero Vercel busca `packageManager` en la raíz del repo y no en `frontend/`: usó su pnpm viejo, ignoró el lockfile y falló con `ERR_INVALID_THIS`.
 
 **4. Backend en Render con el Dockerfile actual.** `render.yaml` (Blueprint) define un web service `runtime: docker`, `rootDir: backend`, plan `free`, `healthCheckPath: /api/solicitudes`, y las variables `DB_URL`, `DB_USER`, `DB_PASSWORD` con `sync: false` (se cargan en el panel, no en el repo). Render le pasa `PORT`; `application.yml` pasa a `server.port: ${PORT:8080}`. Alternativa descartada: Railway o Fly.io; Render tiene plan gratis sin tarjeta y lee el Dockerfile tal cual.
 

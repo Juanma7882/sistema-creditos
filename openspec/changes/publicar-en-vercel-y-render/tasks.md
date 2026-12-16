@@ -15,7 +15,7 @@
 - [x] 3.1 Usuario: crear la base en Neon y armar `DB_URL` con la conexión directa y `?sslmode=require`
 - [x] 3.2 Usuario: crear el Blueprint en Render desde el repo y cargar las tres variables; verificar que `https://<servicio>.onrender.com/api/solicitudes` responde 200 con `[]`
 - [x] 3.3 Completar la URL real del backend en `frontend/vercel.json`, commitear y pushear
-- [ ] 3.4 Crear el proyecto en Vercel desde el repo (raíz `frontend/`, Vite, `ENABLE_EXPERIMENTAL_COREPACK=1`) y desplegar; verificar que el deploy queda `READY`
+- [ ] 3.4 Crear el proyecto en Vercel desde el repo (raíz `frontend/`, Vite, pnpm fijado en `vercel.json`) y desplegar; verificar que el deploy queda `READY`
 
 ## 4. Comprobación de punta a punta y documentación
 
