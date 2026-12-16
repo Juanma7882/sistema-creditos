@@ -8,7 +8,9 @@ import {
   crearTexturaPolaroid,
   crearTexturaPolaroidVideo,
 } from '../texturasCuarto'
+import miniaturaBanco from './video-banco.jpg'
 import miniaturaPatrones from './video-patrones.jpg'
+import { PolaroidHolografica } from './PolaroidHolografica'
 import { useParpadeoNeon } from '../useParpadeoNeon'
 
 // Todo lo que va en la pared del fondo (z = -1.5). Cada cosa se separa unos milímetros
@@ -72,19 +74,32 @@ function Notas() {
 const POLAROIDS = [
   { tono: 215, motivo: 'luna', posicion: [-1.95, 2.35], giro: 0.1 },
   { tono: 200, motivo: 'corazon', posicion: [-1.6, 2.4], giro: -0.07 },
-  { tono: 225, motivo: 'estrellas', posicion: [-1.92, 1.88], giro: -0.05 },
 ] as const
 
-// La cuarta polaroid es la miniatura del video del usuario sobre patrones de diseño; al tocarla
-// se abre el video en YouTube en otra pestaña.
+// Fila de abajo: los dos videos. Al tocar una polaroid se abre el video en YouTube en otra
+// pestaña. La de la demo de este proyecto es la principal: más grande y holográfica.
 const VIDEO_PATRONES = 'https://youtu.be/e4BVCD-TrU8'
+const VIDEO_DEMO = 'https://youtu.be/xz7ndq8WivM'
 
-function PolaroidVideo() {
+function PolaroidDemo() {
+  const textura = useMemo(() => crearTexturaPolaroidVideo(miniaturaBanco, 'demo'), [])
+  return (
+    <PolaroidHolografica
+      textura={textura}
+      url={VIDEO_DEMO}
+      posicion={[-1.55, 1.9, Z + 0.07]}
+      giro={0.06}
+      tamano={[0.28, 0.336]}
+    />
+  )
+}
+
+function PolaroidPatrones() {
   const textura = useMemo(() => crearTexturaPolaroidVideo(miniaturaPatrones, 'patrones'), [])
   return (
     <mesh
-      position={[-1.57, 1.92, Z + 0.025]}
-      rotation-z={0.09}
+      position={[-1.94, 1.88, Z + 0.025]}
+      rotation-z={-0.06}
       onClick={(e) => {
         e.stopPropagation()
         window.open(VIDEO_PATRONES, '_blank', 'noopener,noreferrer')
@@ -125,7 +140,8 @@ function GrillaFotos() {
           <meshBasicMaterial map={texturas[i]} color={[0.9, 0.88, 0.95]} toneMapped={false} />
         </mesh>
       ))}
-      <PolaroidVideo />
+      <PolaroidPatrones />
+      <PolaroidDemo />
     </group>
   )
 }
