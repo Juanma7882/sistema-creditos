@@ -8,6 +8,10 @@ Proyecto personal, hecho por mi cuenta. Todos los datos de ejemplo son ficticios
 
 **Juan Fernández** · [Portfolio](https://juan-fernandez-portfolio-beta.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/dev-juan-fernandez) · [GitHub](https://github.com/Juanma7882)
 
+## Demo en video
+
+[![Ver la demo en YouTube](docs/img/portada-video.jpg)](https://youtu.be/xz7ndq8WivM)
+
 ---
 
 ## Levantarlo
